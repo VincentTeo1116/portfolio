@@ -278,6 +278,93 @@ const allArticles: EngineeringArticle[] = [
       ] },
     ],
   },
+  {
+    slug: "rebuilding-manaduit-in-react-same-numbers",
+    title: "I rebuilt my expense app in React, and made it prove the numbers did not change",
+    description: "How ManaDuit moved from plain JavaScript to React and TypeScript, with the old code kept as the answer key: thousands of random inputs run through both versions and every result compared.",
+    published: "2026-11-29",
+    updated: "2026-11-29",
+    related: { href: "/projects/manaduit", label: "ManaDuit case study" },
+    draft: true,
+    sections: [
+      { id: "why", title: "Why rebuild something that works", paragraphs: [
+        "The first version of [ManaDuit](https://manaduit.com/) was plain HTML, CSS and JavaScript. No framework, no build step. I liked that. You open the file, you change it, you refresh.",
+        "Then the app grew. Budgets, recurring bills, receipt scanning, a Telegram bot, fixed deposit and loan calculators. By the end the main script was one file of about 225 KB, and the page it sat in was over 100 KB of HTML. Every new feature meant scrolling through that file and hoping I did not break something three screens away.",
+        "So I rebuilt the front end in React and TypeScript. Three reasons. The code could be split into small pieces, one per feature. The new host, Cloudflare, can send proper security headers, which GitHub Pages could not. And a React app can later be wrapped as an Android or iPhone app without a second rewrite.",
+        "The database and the server functions stayed as they were. Only the part you see was rebuilt.",
+      ] },
+      { id: "fear", title: "The part that worried me", paragraphs: [
+        "A rewrite is easy to get almost right. In most apps almost right is fine. In a money app it is not.",
+        "ManaDuit tells you what a fixed deposit will pay out and what a loan will cost every month. If the new code rounds one step differently, the answer is off by a few sen. Nothing crashes. Nobody reports it. It is just quietly wrong, and you would be planning around a wrong number.",
+        "I did not want to check that by clicking around and saying \"looks the same to me\".",
+      ] },
+      { id: "answer-key", title: "The old code became the answer key", paragraphs: [
+        "The old version had one big thing going for it: it already worked, and people were already using its numbers. So I kept the old calculation files and used them as the marking scheme.",
+        "The test is simple to describe. Make up an input. Give it to the old code and to the new code. Compare everything that comes back. Then do that a few thousand more times.",
+        "For the maths that means 3,000 made-up deposits and 3,000 made-up loans, with every payout, every row of the repayment table and every yearly total compared, plus 1,500 saved items for their status and reminders. For receipts it is 4,000 random lines of amounts, labels and dates, and each of the real test receipts read whole, cut into pieces and shuffled. For categories it is every brand name in the merchant lists, more than 700 of them. For imports it is 1,500 made-up CSV files in six bank layouts. For the monthly report it is 1,500 random months.",
+        "Two details matter here. The inputs are random but repeatable, so when something fails I can replay the exact case instead of chasing it. And some of the inputs are wrong on purpose: an empty amount, the letters \"abc\", three decimal places. The new code has to refuse exactly what the old code refused.",
+      ] },
+      { id: "can-fail", title: "A test that cannot fail proves nothing", paragraphs: [
+        "Thousands of passing comparisons look impressive. They mean nothing if the test would also pass when the code is wrong.",
+        "So the tests were broken on purpose. Change how loan interest is rounded: the comparison fails. Change one scoring weight in the receipt reader: it fails. Ignore the \"DR\" mark in a bank statement amount: it fails. Each break was then undone and everything was run again.",
+        "One deliberate break did not fail anything. That was useful too. It showed the line I had changed was not the one doing the job, and the test was already pointed at the real cause.",
+        "There are also a few sums worked out by hand, because matching the old code only proves the two versions agree, not that either is right. RM10,000 at 3.5% for a year should earn RM350.00. RM100,000 at a 3% flat rate over five years should cost RM1,916.67 a month. The app has to show exactly that.",
+      ] },
+      { id: "found", title: "What the tests actually caught", paragraphs: [
+        "Across the rebuild the tests found more than 40 problems. Almost none of them were about maths.",
+        "One test would have passed even if the history stopped at the first 1,000 records. Adding an expense while offline failed if that part of the app had not been downloaded yet. Text was too faint to read in six places. A few buttons were too small for a thumb.",
+        "And the app went over its size limit five separate times. The rule is that the first download stays under 200 KB, so it still opens quickly on a phone with weak signal. A test measures it on every build. Right now the sign-in page is 198 KB and the app is 195 KB, so there is not much room left, and anything new has to load only when you open it.",
+      ] },
+      { id: "switch", title: "One switch at the end", paragraphs: [
+        "I did not move people over screen by screen. The old site stayed live until the new one could do everything, and then the address was switched once.",
+        "Old links still work. The old address sends you to the same page on the new site, and it also clears the old copy that phones had saved for offline use. The one thing that did not carry over is the sign-in, so everyone had to log in again.",
+      ] },
+      { id: "limits", title: "What this does not prove", paragraphs: [
+        "Matching the old code means any mistake the old code had is now faithfully copied. The hand-worked sums cover some of that, not all of it.",
+        "The browser tests run against a local stand-in for the database and the outside services, not the real ones. And the tests were written together with the code, so they are not a second opinion. Breaking them on purpose reduces that risk. It does not remove it.",
+        "I did this rebuild with an AI coding assistant, and it did a large share of the coding and testing. That is a big part of why I wanted this kind of proof. When a lot of code is written quickly, by anyone, \"it looks right\" is not good enough for a money app. What to rebuild, what to leave out, and what counts as proof were my calls.",
+        "The app is at [manaduit.com](https://manaduit.com/) and the code, including these tests, is on [GitHub](https://github.com/VincentTeo1116/manaduit).",
+      ] },
+    ],
+  },
+  {
+    slug: "why-i-took-ai-out-of-my-expense-app",
+    title: "I took the AI helper out of my expense app",
+    description: "ManaDuit used to offer an optional AI second opinion on unclear receipts. Why it was left out of the rebuild, what replaced it, and what would make me bring it back.",
+    published: "2026-11-29",
+    updated: "2026-11-29",
+    related: { href: "/projects/manaduit", label: "ManaDuit case study" },
+    draft: true,
+    sections: [
+      { id: "had", title: "What it used to do", paragraphs: [
+        "The first version of [ManaDuit](https://manaduit.com/) had a small tick box in the receipt scanner: let AI help when a receipt is unclear.",
+        "It was careful about it. It was off unless you ticked the box. It only ran when the normal reader was not sure. It sent the text of the receipt, never the photo. It was limited to 10 uses a day. And the answer was not trusted blindly: the amount had to be in a sensible range, the date had to be a real date, and the category had to be one from your own list.",
+        "I wrote about the normal reader in [an earlier article](/writing/reading-malaysian-receipts-without-ai). It scores every amount on the receipt by the words around it, and when it is unsure it shows you the top few and lets you tap the right one. The AI helper was the backup for that backup.",
+      ] },
+      { id: "left-out", title: "Why it did not make it into the rebuild", paragraphs: [
+        "When I [rebuilt the app in React](/writing/rebuilding-manaduit-in-react-same-numbers), I listed every feature and marked each one as \"must have\" or \"nice to have\". The AI helper was a nice to have. It never got built, and the longer I looked at it the less I wanted to.",
+        "First, the warning. On the free plan of the AI service, what you send may be used to improve the provider's products. So the app had to say that, in plain words, right beside the tick box. \"Tick here, and by the way your receipt text may be kept\" is an awkward thing for a money app to ask.",
+        "Second, the weight. A feature most people never switch on still needs its own checks on the answer, its own tests, its own daily limit, a secret key to look after, and a paragraph in the privacy policy. That is a lot of upkeep for something that only runs when two other things have already failed.",
+        "Third, the app already knew what to do when it was unsure: ask. A few buttons, tap the right amount, done. That takes a second and it is never wrong, because the person holding the receipt is the one answering.",
+        "And the old reason still stands. When a rule gets a receipt wrong, I can open the code and see which word gave which score. When a model gets it wrong, there is nothing to open.",
+      ] },
+      { id: "instead", title: "What I built with that time instead", paragraphs: [
+        "A backup reader that runs on your phone. If the online reader is busy, down, out of its daily allowance, or you are offline, the photo is read on the device and never leaves it. It is slower and a little less exact, and the app tells you so.",
+        "And a way to check with your own eyes. When you split a bill, the receipt photo sits beside the table with the shop, the date, the items and the total highlighted, so you can see what the app read and where it found it.",
+        "Neither of these is clever. Both make a wrong number easier to spot, which matters more to me than a smarter guess.",
+      ] },
+      { id: "not-anti", title: "This is not an anti-AI post", paragraphs: [
+        "This website has an AI chatbot on it, and I use an AI assistant when I code. I am not against the tool. I am against using it where a simpler thing does the job.",
+        "A receipt total is a small maths problem with the answer printed on the paper. Rules can find it, and rules can explain themselves. A question like \"tell me about Vincent's projects\" has no rule that answers it, so that is where a language model earns its place.",
+        "One thing to be clear about: the photo of a receipt still goes to an online reading service to be turned into text, unless the backup reader is used or the receipt is a PDF that already contains text. Taking out the AI step removed one company from that chain, not all of them.",
+      ] },
+      { id: "back", title: "What would bring it back", paragraphs: [
+        "A number. I still want to collect 30 to 50 labelled receipts and measure how often the rules get the amount, the shop and the date right. If they miss often on receipts they have never seen, an AI second opinion deserves a fair test against them.",
+        "The server code for the helper is still in the repository, switched off. The app simply does not call it. Bringing it back would be a small job. I would rather do it because a measurement says so than because every app is expected to have an AI button.",
+        "The code is on [GitHub](https://github.com/VincentTeo1116/manaduit).",
+      ] },
+    ],
+  },
 ];
 
 // The live site only shows published articles; drafts appear when the site runs locally so they can be read before publishing.
