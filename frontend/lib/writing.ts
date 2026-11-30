@@ -125,7 +125,7 @@ const allArticles: EngineeringArticle[] = [
     title: "Teaching my expense app to read Malaysian receipts, mostly without AI",
     description: "How ManaDuit finds the total, merchant and date on a Malaysian receipt with a scoring parser instead of a language model, and why it would rather ask than guess.",
     published: "2026-07-15",
-    updated: "2026-11-27",
+    updated: "2026-11-30",
     related: { href: "/projects/manaduit", label: "ManaDuit case study" },
     sections: [
       { id: "why", title: "Where my money went", paragraphs: [
@@ -156,7 +156,7 @@ const allArticles: EngineeringArticle[] = [
       { id: "next", title: "What I would do next", paragraphs: [
         "Collect 30 to 50 labelled receipts and publish a real hit rate for amount, merchant and date. Add a demo account, because nobody wants to sign up just to look around. And the app only handles ringgit for now.",
         "The idea and the backend are my own work, and I drafted the screens myself. I used an AI assistant to tighten things up: proper fallbacks, hunting down bugs, checking the endpoints, and making my rough UI look better.",
-        "The code, including the parser and its tests, is on [GitHub](https://github.com/VincentTeo1116/manaduit).",
+        "You can try the scanner yourself at [manaduit.com](https://manaduit.com/).",
       ] },
     ],
   },
@@ -323,7 +323,7 @@ const allArticles: EngineeringArticle[] = [
         "Matching the old code means any mistake the old code had is now faithfully copied. The hand-worked sums cover some of that, not all of it.",
         "The browser tests run against a local stand-in for the database and the outside services, not the real ones. And the tests were written together with the code, so they are not a second opinion. Breaking them on purpose reduces that risk. It does not remove it.",
         "I did this rebuild with an AI coding assistant, and it did a large share of the coding and testing. That is a big part of why I wanted this kind of proof. When a lot of code is written quickly, by anyone, \"it looks right\" is not good enough for a money app. What to rebuild, what to leave out, and what counts as proof were my calls.",
-        "The app is at [manaduit.com](https://manaduit.com/) and the code, including these tests, is on [GitHub](https://github.com/VincentTeo1116/manaduit).",
+        "You can try the app at [manaduit.com](https://manaduit.com/).",
       ] },
     ],
   },
@@ -361,7 +361,7 @@ const allArticles: EngineeringArticle[] = [
       { id: "back", title: "What would bring it back", paragraphs: [
         "A number. I still want to collect 30 to 50 labelled receipts and measure how often the rules get the amount, the shop and the date right. If they miss often on receipts they have never seen, an AI second opinion deserves a fair test against them.",
         "The server code for the helper is still in the repository, switched off. The app simply does not call it. Bringing it back would be a small job. I would rather do it because a measurement says so than because every app is expected to have an AI button.",
-        "The code is on [GitHub](https://github.com/VincentTeo1116/manaduit).",
+        "You can try the app at [manaduit.com](https://manaduit.com/).",
       ] },
     ],
   },
