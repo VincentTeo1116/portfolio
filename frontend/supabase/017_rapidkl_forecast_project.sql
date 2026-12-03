@@ -10,7 +10,7 @@ select
   'Rapid KL Ridership Forecast',
   $$A live forecast of daily passenger entries on the Rapid KL rail network, up to 28 days ahead, for the whole network, each line and each of 166 stations. An XGBoost model is refreshed every evening with the newest open data and shown on this site as an interactive chart and table.$$,
   array['XGBoost', 'Python', 'pandas', 'Time-series forecasting', 'GitHub Actions', 'Next.js'],
-  '[{"label": "Code", "url": "https://github.com/VincentTeo1116/PersonalChatbot/tree/main/rapidkl-forecast"}, {"label": "Dataset", "url": "https://data.gov.my/data-catalogue/ridership_od_rapidrail_daily"}]'::jsonb,
+  '[{"label": "Code", "url": "https://github.com/VincentTeo1116/portfolio/tree/main/rapidkl-forecast"}, {"label": "Dataset", "url": "https://data.gov.my/data-catalogue/ridership_od_rapidrail_daily"}]'::jsonb,
   true,
   coalesce((select max(sort_order) + 1 from public.projects), 0),
   'Personal project',

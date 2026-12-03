@@ -116,7 +116,7 @@ const allArticles: EngineeringArticle[] = [
       { id: "next", title: "What is still missing", paragraphs: [
         "It cannot see a holiday that is announced at the last minute, a breakdown, or a sudden storm. Raya dates in future years are estimates until they are officially announced. New stations have very little history, so the LRT Shah Alam Line forecasts deserve less trust for now. And there is still no hourly view.",
         "I built this with an AI coding assistant, and I am grateful for it. It did a large share of the coding, testing and debugging. What to build, which ideas to keep or throw out, and whether a result was honest enough to publish were my calls.",
-        "If you take the train in KL, try your station and tell me if it matches what you see on the platform. The code and the full test results are on [GitHub](https://github.com/VincentTeo1116/PersonalChatbot/tree/main/rapidkl-forecast).",
+        "If you take the train in KL, try your station and tell me if it matches what you see on the platform. The code and the full test results are on [GitHub](https://github.com/VincentTeo1116/portfolio/tree/main/rapidkl-forecast).",
       ] },
     ],
   },

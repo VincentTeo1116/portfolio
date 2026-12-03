@@ -47,7 +47,7 @@ export type RapidKlForecast = {
 };
 
 // Published every evening by .github/workflows/rapidkl-forecast.yml as a file on the repository's "forecast-data" release.
-const REMOTE = process.env.RAPIDKL_FORECAST_URL || "https://github.com/VincentTeo1116/PersonalChatbot/releases/download/forecast-data/rapidkl-forecast.json";
+const REMOTE = process.env.RAPIDKL_FORECAST_URL || "https://github.com/VincentTeo1116/portfolio/releases/download/forecast-data/rapidkl-forecast.json";
 
 function looksValid(data: unknown): data is RapidKlForecast {
   const d = data as RapidKlForecast;

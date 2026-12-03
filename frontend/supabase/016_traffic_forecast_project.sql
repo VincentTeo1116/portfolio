@@ -8,7 +8,7 @@ select
   'Traffic Volume Forecasting',
   $$An XGBoost model that forecasts hourly vehicle counts at signalised intersections in Victoria, Australia, from 1 to 14 days ahead. It was tested on a full month it never saw and compared with two simple baselines, and it is shown on this site as an interactive forecast-versus-actual chart.$$,
   array['XGBoost', 'Python', 'pandas', 'Time-series forecasting', 'Model evaluation'],
-  '[{"label": "Code", "url": "https://github.com/VincentTeo1116/PersonalChatbot/tree/main/traffic-forecast"}, {"label": "Dataset", "url": "https://opendata.transport.vic.gov.au/dataset/traffic-signal-volume-data"}]'::jsonb,
+  '[{"label": "Code", "url": "https://github.com/VincentTeo1116/portfolio/tree/main/traffic-forecast"}, {"label": "Dataset", "url": "https://opendata.transport.vic.gov.au/dataset/traffic-signal-volume-data"}]'::jsonb,
   false,
   coalesce((select max(sort_order) + 1 from public.projects), 0),
   'Group assignment: project idea, model design and backend code',
