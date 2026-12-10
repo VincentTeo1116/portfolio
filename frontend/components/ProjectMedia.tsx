@@ -44,7 +44,8 @@ export default function ProjectMedia({
   children?: ReactNode;
 }) {
   const slides = useMemo<Slide[]>(() => {
-    const images = screenshots?.length ? screenshots : [image];
+    // The cover leads, then the screenshots. The set keeps a picture from showing twice when the cover is also in the list.
+    const images = [...new Set([image, ...(screenshots ?? [])])];
     const imageSlides: Slide[] = images.map((src) => ({ kind: "image", src }));
     if (!demoVideoUrl) return imageSlides;
 

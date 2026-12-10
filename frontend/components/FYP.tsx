@@ -28,7 +28,7 @@ export default function FYP({ fyp }: { fyp: Fyp | null }) {
             <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-surface">
               <ProjectMedia
                 title={fyp.title ?? "Final Year Project"}
-                image="/projects/placeholder.svg"
+                image={fyp.images[0]?.src ?? "/projects/placeholder.svg"}
                 screenshots={fyp.images.length > 0 ? fyp.images.map((img) => img.src) : undefined}
                 demoVideoUrl={fyp.videoUrl ?? undefined}
                 aspectClassName="aspect-[16/9]"

@@ -22,7 +22,7 @@ const allArticles: EngineeringArticle[] = [
     title: "Keeping a RAG portfolio assistant in sync with Supabase",
     description: "How this portfolio connects Supabase, Gemini embeddings, Pinecone, and Groq, including content updates, stale vectors, and cache limitations.",
     published: "2026-03-03",
-    updated: "2026-03-03",
+    updated: "2026-12-10",
     sections: [
       { id: "shared-content", title: "Start with the same content source", paragraphs: [
         "This portfolio has two ways to explore the same background: a website and an AI assistant. Maintaining a separate copy of the content for each creates a freshness problem. A project can appear on the website while the assistant continues to answer from an older description.",
@@ -38,7 +38,7 @@ const allArticles: EngineeringArticle[] = [
         "At question time, the backend embeds the query, asks Pinecone for nearby entries, applies a similarity threshold, and sends the retrieved context to Groq. The widget streams the answer and displays supporting links. A source link helps a visitor inspect the evidence; it does not prove that every generated claim is supported.",
       ] },
       { id: "tradeoffs", title: "Tradeoffs I would measure next", paragraphs: [
-        "The current sync re-embeds the content on each run. This is easy to follow for a small portfolio, but a growing knowledge base would benefit from comparing content hashes and updating only changed entries. Concurrent sync jobs also deserve explicit coordination before scaling the service.",
+        "The first version re-embedded all the content on every run. That was easy to follow, but it spent embedding quota on entries that had not changed. Each stored vector now carries a hash of what produced it, and a sync only embeds the entries whose hash differs. Concurrent sync jobs still deserve explicit coordination before scaling the service.",
         "Answers use an in-memory cache, which is cleared by the process handling a successful sync. A deployment with multiple workers would need shared invalidation or versioned cache keys to keep every worker current. The update process is also not a transactional switch between complete index versions; an interrupted sync can require a retry.",
         "The useful next measurements are sync duration, embedding requests per edit, retrieval quality after an update, and the time until changed content appears in an answer. These are proposed measurements, not published benchmark results.",
       ] },

@@ -42,6 +42,7 @@ def sync_kb(x_sync_secret: str = Header(default="")):
         stats = sync_rows(rows)
     except Exception as exc:
         logger.exception("KB sync failed while embedding/upserting")
+        clear_cache()  # part of the new content may already be saved
         raise HTTPException(status_code=502, detail=f"Sync failed: {type(exc).__name__}: {exc}"[:500]) from exc
     clear_cache()
     return {"status": "ok", **stats}

@@ -37,6 +37,19 @@ def upsert_rows(vectors: list[dict[str, Any]]) -> int:
     return len(vectors)
 
 
+def fetch_fingerprints(ids: list[str]) -> dict[str, str]:
+    """The content fingerprint stored with each vector that already exists. Ids that are new, or were stored before fingerprints, are left out."""
+    index = get_index()
+    found: dict[str, str] = {}
+    for start in range(0, len(ids), 100):  # the ids travel in the request address, so ask in small groups
+        response = index.fetch(ids=ids[start : start + 100], namespace=Config.PINECONE_NAMESPACE)
+        for vector_id, vector in response.vectors.items():
+            fingerprint = (vector.metadata or {}).get("fingerprint")
+            if fingerprint:
+                found[vector_id] = fingerprint
+    return found
+
+
 def _ids_in(batch: Any) -> set[str]:
     """index.list() yields plain id strings in older SDKs and ListItem objects (with .id) in newer ones."""
     items = getattr(batch, "vectors", batch)

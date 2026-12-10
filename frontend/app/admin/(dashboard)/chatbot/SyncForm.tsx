@@ -9,7 +9,7 @@ export default function SyncForm() {
   const [state, action, pending] = useActionState<SyncState>(async () => {
     const result = await syncChatbot();
     if (result?.ok) {
-      showSuccess({ title: "Chatbot synced", detail: `${result.upserted} updated, ${result.removed} removed, ${result.skipped} skipped.` });
+      showSuccess({ title: "Chatbot synced", detail: `${result.upserted} updated, ${result.unchanged} unchanged, ${result.removed} removed, ${result.skipped} skipped.` });
     } else if (result) {
       showError(result.error, "Sync failed");
     }
@@ -24,7 +24,7 @@ export default function SyncForm() {
 
       {state?.ok === true && (
         <p className="text-sm text-emerald-500">
-          Synced: {state.upserted} entries updated, {state.removed} removed, {state.skipped} skipped.
+          Synced: {state.upserted} entries updated, {state.unchanged} unchanged, {state.removed} removed, {state.skipped} skipped.
         </p>
       )}
       {state?.ok === false && <p className="text-sm text-red-500">Sync failed: {state.error}</p>}

@@ -2,7 +2,7 @@ import "server-only";
 import { after } from "next/server";
 
 export type SyncResult =
-  | { ok: true; upserted: number; removed: number; skipped: number }
+  | { ok: true; upserted: number; unchanged: number; removed: number; skipped: number }
   | { ok: false; error: string };
 
 // Free hosts put idle backends to sleep and answer 502/503 until they wake (~30 s), so ping /health first and wait for it.
@@ -32,7 +32,7 @@ export async function syncChatbotNow(): Promise<SyncResult> {
     if (!res.ok) {
       return { ok: false, error: typeof body.detail === "string" ? body.detail : `Backend returned HTTP ${res.status}` };
     }
-    return { ok: true, upserted: body.upserted ?? 0, removed: body.removed ?? 0, skipped: body.skipped ?? 0 };
+    return { ok: true, upserted: body.upserted ?? 0, unchanged: body.unchanged ?? 0, removed: body.removed ?? 0, skipped: body.skipped ?? 0 };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Could not reach the chatbot backend" };
   }
