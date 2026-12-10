@@ -3,7 +3,7 @@ import { ViewTransition } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProjectMedia from "@/components/ProjectMedia";
-import ThemeToggle from "@/components/ThemeToggle";
+import SiteNav from "@/components/SiteNav";
 import AnimatedArrow from "@/components/AnimatedArrow";
 import { getProfile, getProjects } from "@/lib/data";
 import { SITE_URL, absoluteUrl, jsonLdString, metaDescription, pageTitle } from "@/lib/seo";
@@ -59,6 +59,12 @@ export default async function ProjectCaseStudyPage({ params }: { params: Promise
   const repoLink = project.links.find((l) => /github\.com/i.test(l.url));
   const projectUrl = `${SITE_URL}/projects/${project.slug}`;
   const sections = CASE_STUDY_SECTIONS.filter(({ key }) => project.caseStudy?.[key]);
+  // The next few projects in the site's order, wrapping round at the end. Taken in turn like this, every project is linked from the
+  // same number of other project pages, so none is left reachable from the homepage only.
+  const position = projects.indexOf(project);
+  const more = projects.length > 1
+    ? Array.from({ length: Math.min(4, projects.length - 1) }, (_, step) => projects[(position + step + 1) % projects.length])
+    : [];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -79,7 +85,7 @@ export default async function ProjectCaseStudyPage({ params }: { params: Promise
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: `${profile.name}'s Portfolio`, item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: "Projects", item: `${SITE_URL}/#projects` },
+          { "@type": "ListItem", position: 2, name: "Projects", item: `${SITE_URL}/projects` },
           { "@type": "ListItem", position: 3, name: project.title, item: projectUrl },
         ],
       },
@@ -89,11 +95,11 @@ export default async function ProjectCaseStudyPage({ params }: { params: Promise
   return (
     <main className="flex-1">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
-      <header className="mx-auto flex max-w-3xl items-center justify-between px-6 pt-8">
-        <Link href="/#projects" className="text-sm font-medium text-text-secondary transition-colors hover:text-foreground">
+      <header className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-5 gap-y-3 px-6 pt-8">
+        <Link href="/#projects" className="order-1 min-w-0 flex-1 text-sm font-medium text-text-secondary transition-colors hover:text-foreground">
           <AnimatedArrow direction="left" /> Back to {profile.name}&apos;s portfolio
         </Link>
-        <ThemeToggle />
+        <SiteNav />
       </header>
 
       <article className="mx-auto max-w-3xl px-6 pb-24 pt-8">
@@ -203,6 +209,23 @@ export default async function ProjectCaseStudyPage({ params }: { params: Promise
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {more.length > 0 && (
+          <section aria-labelledby="more-projects-heading" className="mt-14">
+            <h2 id="more-projects-heading" className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">More projects</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {more.map((other) => (
+                <li key={other.slug}>
+                  <Link href={`/projects/${other.slug}`} className="block h-full rounded-2xl border border-border bg-surface p-5 transition hover:border-indigo-400/60">
+                    <span className="font-semibold text-foreground">{other.title} <AnimatedArrow /></span>
+                    <span className="mt-1 block text-sm leading-relaxed text-text-secondary">{metaDescription(other.description, 120)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link href="/projects" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-indigo-600 dark:text-indigo-300">See all projects <AnimatedArrow /></Link>
           </section>
         )}
 

@@ -158,6 +158,11 @@ export default function Projects({ projects }: { projects: Project[] }) {
             </button>
           </div>
         )}
+        <p className="mt-6">
+          <Link href="/projects" className="inline-flex min-h-11 items-center text-sm font-medium text-indigo-600 dark:text-indigo-300">
+            See every project on one page <AnimatedArrow />
+          </Link>
+        </p>
       </div>
 
       <AnimatePresence>

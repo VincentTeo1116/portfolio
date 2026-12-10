@@ -12,6 +12,7 @@ import { statusFromForm } from "@/lib/project-status";
 function refresh() {
   revalidatePath("/");
   revalidatePath("/admin/projects");
+  revalidatePath("/projects"); // the list of every project
   revalidatePath("/projects/[slug]", "page");
   revalidatePath("/services"); // it features two projects by name
   revalidatePath("/sitemap.xml");
