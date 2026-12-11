@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import MagneticButton from "@/components/MagneticButton";
+import NeuralBackground from "@/components/NeuralBackground";
 import SplitText from "@/components/SplitText";
 import AnimatedArrow, { FlowArrow } from "@/components/AnimatedArrow";
 import ShortcutKey from "@/components/ShortcutKey";
@@ -54,7 +55,7 @@ export default function Hero({ profile }: { profile: Profile }) {
 
   return (
     <section id="top" className="relative isolate overflow-hidden pt-24 pb-14 sm:pt-40 sm:pb-28">
-      <div aria-hidden="true" className="engineering-grid pointer-events-none absolute inset-0 -z-10" />
+      <NeuralBackground />
       {/* Background glow */}
       <motion.div aria-hidden="true" style={{ y: glowY }} className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -top-40 left-1/2 h-[560px] w-[560px] -translate-x-1/2 glow glow-indigo opacity-[var(--blob-opacity)]" />

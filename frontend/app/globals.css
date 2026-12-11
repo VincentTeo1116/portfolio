@@ -23,6 +23,10 @@
   --text-subtle: #5f6e85;
   --overlay: rgba(15, 23, 42, 0.5);
   --blob-opacity: 0.18;
+  /* Selected text, the keyboard focus ring and form accents follow the theme instead of the browser's defaults. */
+  --selection-bg: #c7d2fe;
+  --selection-fg: #1e1b4b;
+  --focus-ring: #4f46e5;
 }
 
 :root.dark {
@@ -36,6 +40,9 @@
   --text-subtle: #8b98ae;
   --overlay: rgba(0, 0, 0, 0.7);
   --blob-opacity: 0.3;
+  --selection-bg: #a78bfa;
+  --selection-fg: #0b1020;
+  --focus-ring: #c4b5fd;
 }
 
 @theme inline {
@@ -90,8 +97,25 @@ body::before {
 }
 
 ::selection {
-  background: #6366f1;
-  color: white;
+  background: var(--selection-bg);
+  color: var(--selection-fg);
+  /* Gradient headings are painted through a transparent text fill, which would leave selected words invisible. */
+  -webkit-text-fill-color: var(--selection-fg);
+}
+
+/* In a layer and with no specificity, so any component that styles its own focus state still wins. */
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  :where(a, button, summary, [tabindex]):focus-visible {
+    border-radius: 6px;
+  }
+  :where(html) {
+    accent-color: var(--focus-ring);
+    caret-color: var(--focus-ring);
+  }
 }
 
 @keyframes float {
@@ -415,12 +439,6 @@ body::before {
 }
 
 /* A static engineering grid gives the hero structure without an animated canvas. */
-.engineering-grid {
-  background-image: linear-gradient(to right, var(--border-color) 1px, transparent 1px), linear-gradient(to bottom, var(--border-color) 1px, transparent 1px);
-  background-size: 48px 48px;
-  opacity: 0.38;
-  mask-image: linear-gradient(to bottom, transparent, black 25%, black 60%, transparent);
-}
 
 /* One arrow vocabulary across public links; movement is triggered by intent. */
 .animated-arrow {
