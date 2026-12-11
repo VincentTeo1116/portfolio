@@ -27,6 +27,9 @@ class RateLimitUnitTests(unittest.TestCase):
 
 class EndpointSecurityTests(unittest.TestCase):
     def setUp(self):
+        offline = patch("src.services.catalogue.get_facts", return_value="")  # no Supabase reads in tests
+        offline.start()
+        self.addCleanup(offline.stop)
         rate_limit.reset()
         self.client = TestClient(app_module.app)
 

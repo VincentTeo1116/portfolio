@@ -80,6 +80,8 @@ export type Project = {
   demoVideoUrl?: string;
   links: ProjectLink[];
   featured?: boolean;
+  /** Month it was built, as YYYY-MM. Used by the chatbot to tell which projects are the latest. */
+  builtOn?: string;
   /** Short award/result badge, e.g. "3rd Place". */
   award?: string;
   /** What you personally did, e.g. "Solo project" or "Led backend, teammate built frontend". */

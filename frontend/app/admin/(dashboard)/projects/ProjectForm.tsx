@@ -85,6 +85,12 @@ export default function ProjectForm({
         </p>
       </div>
       <div>
+        <label className={labelClass} htmlFor="builtOn">Date built</label>
+        <input id="builtOn" name="builtOn" type="month" defaultValue={project?.builtOn} className={inputClass} />
+        <p className="mt-1 text-xs text-text-subtle">The chatbot uses this to pick your latest projects.</p>
+        {project?.builtOn && <input type="hidden" name="hadBuiltOn" value="1" />}
+      </div>
+      <div>
         <label className={labelClass} htmlFor="award">Award badge</label>
         <input id="award" name="award" defaultValue={project?.award} placeholder="e.g. 3rd Place" className={inputClass} />
       </div>

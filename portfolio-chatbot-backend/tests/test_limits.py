@@ -157,6 +157,9 @@ class BudgetUnitTests(unittest.TestCase):
 @patch.object(chat_route, "_detect_meeting_prefill", return_value=None)
 class EndpointTests(unittest.TestCase):
     def setUp(self):
+        offline = patch.object(chat_route.catalogue, "get_facts", return_value="")  # no Supabase reads in tests
+        offline.start()
+        self.addCleanup(offline.stop)
         rate_limit.reset()
         feedback_tokens.reset()
         chat_route.clear_cache()

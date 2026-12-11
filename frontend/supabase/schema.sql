@@ -191,3 +191,24 @@ $$;
 drop trigger if exists project_images_touch_project on public.project_images;
 create trigger project_images_touch_project after insert or update or delete on public.project_images
   for each row execute function public.touch_project_of_image();
+
+-- Chatbot Q&A and the month each project was built; see 033_chatbot_faq_and_built_on.sql.
+alter table public.projects add column if not exists built_on date;
+create table if not exists public.faq (
+  id uuid primary key default gen_random_uuid(),
+  question text not null unique,
+  answer text not null,
+  is_published boolean not null default true,
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table public.faq enable row level security;
+
+drop policy if exists "public read published" on public.faq;
+create policy "public read published" on public.faq for select using (is_published);
+
+drop policy if exists "admin write" on public.faq;
+create policy "admin write" on public.faq for all
+  using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+

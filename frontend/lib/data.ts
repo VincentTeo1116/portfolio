@@ -169,6 +169,7 @@ async function loadProjects(includeHidden: boolean): Promise<Project[]> {
       links: safeLinks(row.links),
       featured: row.featured ?? undefined,
       award: row.award ?? undefined,
+      builtOn: row.built_on?.slice(0, 7) ?? undefined,
       role: row.role ?? undefined,
       impact: row.impact ?? undefined,
       caseStudy: normalizeCaseStudy(row.case_study),

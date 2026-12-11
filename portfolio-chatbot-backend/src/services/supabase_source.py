@@ -27,6 +27,20 @@ def _get(client: httpx.Client, table: str, order: str | None = "sort_order") -> 
     return response.json()
 
 
+def get_faq(client: httpx.Client) -> list[dict[str, Any]]:
+    """The owner's own questions and answers (migration 033). Empty until that has been run."""
+    try:
+        rows = _get(client, "faq")
+    except SupabaseFetchError as exc:
+        logger.warning("%s -- run frontend/supabase/033 to add your own Q&A", exc)
+        return []
+    return [r for r in rows if r.get("is_published", True) and r.get("question") and r.get("answer")]
+
+
+def _faq_rows(entries: list[dict[str, Any]]) -> list[dict[str, str]]:
+    return [{"category": "About", "question": e["question"], "answer": e["answer"], "label": "Common questions"} for e in entries]
+
+
 def _join(*parts: Any) -> str:
     return " ".join(str(p).strip() for p in parts if p and str(p).strip())
 
@@ -287,6 +301,7 @@ def build_rows() -> list[dict[str, str]]:
         rows += _education_summary_rows(education, profiles[0]["name"])
         rows += _experience_rows(_get(client, "work_experience"), profiles[0]["name"])
         rows += _project_rows(_get(client, "projects"))
+        rows += _faq_rows(get_faq(client))
         rows += _research_rows(_get(client, "research"))
         fyp_table = _get(client, "fyp", order=None)
         rows += _fyp_rows(fyp_table[0] if fyp_table else None, profiles[0]["name"])

@@ -6,10 +6,10 @@ from typing import Annotated, Iterator, Literal
 from cachetools import TTLCache
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 
 from src.config import Config
-from src.services import budget, feedback_tokens, retrieval
+from src.services import budget, catalogue, conversation, feedback_tokens, retrieval
 from src.services.chat_logging import log_chat, log_feedback
 from src.services.groq_service import BusyError, detect_meeting_intent, generate_answer_formatted, generate_answer_stream
 from src.services.kb_sync import source_url
@@ -26,11 +26,19 @@ _cache: TTLCache = TTLCache(maxsize=Config.CACHE_SIZE, ttl=Config.CACHE_TTL)
 def clear_cache() -> None:
     """Drop cached answers -- called after a KB sync so visitors never get stale replies."""
     _cache.clear()
+    catalogue.clear()
+
+
+class Turn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: Annotated[str, StringConstraints(strip_whitespace=True, max_length=conversation.MAX_TURN_CHARS)]
 
 
 class ChatRequest(BaseModel):
     # min_length=1 so a short "Hi" isn't rejected like it used to be; strip_whitespace still catches blank input.
     question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    # The last few messages, so a follow-up can be understood. Nothing is kept on the server between questions.
+    history: Annotated[list[Turn], Field(max_length=conversation.MAX_TURNS)] = []
 
 
 class FeedbackRequest(BaseModel):
@@ -190,7 +198,9 @@ def chat(payload: ChatRequest, request: Request, background_tasks: BackgroundTas
 
     # A saved answer costs nothing, so it is served before anything that calls a model, and still works when the daily budget is
     # used up. Meeting requests are never saved (see below), so a cached question is by definition not one.
-    if cache_key in _cache:
+    # An answer to a follow-up depends on the conversation, so it is neither served from nor saved to the cache.
+    history = [turn.model_dump() for turn in payload.history]
+    if not history and cache_key in _cache:
         cached = _cache[cache_key]
         latency_ms = elapsed()
         background_tasks.add_task(
@@ -221,17 +231,20 @@ def chat(payload: ChatRequest, request: Request, background_tasks: BackgroundTas
             meeting_prefill=meeting_prefill,
         )
 
-    matches = _retrieve(clean_question)
+    matches = _retrieve(conversation.search_text(clean_question, history))
     context = _build_context(matches)
     try:
-        formatted = generate_answer_formatted(clean_question, context)
+        formatted = generate_answer_formatted(
+            clean_question, context, facts=catalogue.get_facts(), conversation=conversation.transcript(history)
+        )
     except BusyError:
         raise HTTPException(status_code=503, detail=BUSY_MESSAGE)
     plain = strip_markdown(formatted)  # what gets logged
     answer = highlight(formatted, _highlight_terms(matches))
     sources = _sources_from_matches(matches)
 
-    _cache[cache_key] = {"answer": answer, "plain": plain, "sources": sources}
+    if not history:
+        _cache[cache_key] = {"answer": answer, "plain": plain, "sources": sources}
     latency_ms = elapsed()
     background_tasks.add_task(_log_chat, clean_question, plain, bool(sources), _top_score(sources), False, latency_ms)
 
@@ -241,7 +254,7 @@ def chat(payload: ChatRequest, request: Request, background_tasks: BackgroundTas
     )
 
 
-def _stream_chat(question: str, ip: str = "unknown") -> Iterator[str]:
+def _stream_chat(question: str, ip: str = "unknown", history: list[dict[str, str]] | None = None) -> Iterator[str]:
     # Stage events describe completed/started backend operations, not model reasoning.
     # "chunk" lines stream text; "done" contains the canonical answer, tidied to the markdown the widget renders.
     # Plain def, not async: the Gemini call blocks, so Starlette runs this in a worker thread.
@@ -261,7 +274,8 @@ def _stream_chat(question: str, ip: str = "unknown") -> Iterator[str]:
 
     # Same order as the non-streaming endpoint: a saved answer is free and comes first; anything after it costs model calls and
     # must fit the daily budget; a meeting request then short-circuits straight to the one confirmation line.
-    if cache_key in _cache:
+    history = history or []
+    if not history and cache_key in _cache:
         yield json.dumps({"type": "status", "stage": "loading_saved_answer"}) + "\n"
         cached = _cache[cache_key]
         answer, sources = cached["answer"], cached["sources"]
@@ -296,21 +310,24 @@ def _stream_chat(question: str, ip: str = "unknown") -> Iterator[str]:
 
     try:
         yield json.dumps({"type": "status", "stage": "searching_knowledge"}) + "\n"
-        matches = _retrieve(question)
+        matches = _retrieve(conversation.search_text(question, history))
         yield json.dumps({"type": "status", "stage": "preparing_answer"}) + "\n"
         context = _build_context(matches)
         sources = _sources_from_matches(matches)
 
         pieces: list[str] = []
         yield json.dumps({"type": "status", "stage": "writing_response"}) + "\n"
-        for piece in generate_answer_stream(question, context):
+        for piece in generate_answer_stream(
+            question, context, facts=catalogue.get_facts(), conversation=conversation.transcript(history)
+        ):
             pieces.append(piece)
             yield json.dumps({"type": "chunk", "text": piece}) + "\n"
 
         formatted = tidy_markdown("".join(pieces).strip())
         plain = strip_markdown(formatted)  # what gets logged
         answer = highlight(formatted, _highlight_terms(matches))
-        _cache[cache_key] = {"answer": answer, "plain": plain, "sources": sources}
+        if not history:
+            _cache[cache_key] = {"answer": answer, "plain": plain, "sources": sources}
         latency_ms = int((time.monotonic() - start) * 1000)
         yield json.dumps({
             "type": "done", "answer": answer, "sources": sources, "cache_hit": False, "latency_ms": latency_ms,
@@ -327,7 +344,7 @@ def _stream_chat(question: str, ip: str = "unknown") -> Iterator[str]:
 @router.post("/stream", dependencies=[Depends(chat_limit)])
 def chat_stream(payload: ChatRequest, request: Request) -> StreamingResponse:
     clean_question = payload.question.strip()
-    return StreamingResponse(_stream_chat(clean_question, client_ip(request)), media_type="application/x-ndjson")
+    return StreamingResponse(_stream_chat(clean_question, client_ip(request), [turn.model_dump() for turn in payload.history]), media_type="application/x-ndjson")
 
 
 # A visitor rates an answer at most once, so these are far below the chat limits.

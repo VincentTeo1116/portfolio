@@ -116,14 +116,14 @@ def detect_meeting_intent(question: str) -> dict[str, Any] | None:
         return None
 
 
-def generate_answer(question: str, context: str, owner_name: str = "Vincent") -> str:
+def generate_answer(question: str, context: str, owner_name: str = "Vincent", facts: str = "", conversation: str = "") -> str:
     """Generate a grounded answer as plain text (used by the evaluation, whose checks compare text)."""
-    return strip_markdown(generate_answer_formatted(question, context, owner_name))
+    return strip_markdown(generate_answer_formatted(question, context, owner_name, facts, conversation))
 
 
-def generate_answer_formatted(question: str, context: str, owner_name: str = "Vincent") -> str:
+def generate_answer_formatted(question: str, context: str, owner_name: str = "Vincent", facts: str = "", conversation: str = "") -> str:
     """Generate a grounded answer from retrieved context (non-streaming), keeping the markdown the widget can show."""
-    prompt = build_prompt(question, context, owner_name)
+    prompt = build_prompt(question, context, owner_name, facts, conversation)
     response = _create_with_retry(
         model=Config.GROQ_CHAT_MODEL,
         messages=[{"role": "user", "content": prompt}],
@@ -133,10 +133,12 @@ def generate_answer_formatted(question: str, context: str, owner_name: str = "Vi
     return tidy_markdown(text.strip())
 
 
-def generate_answer_stream(question: str, context: str, owner_name: str = "Vincent") -> Iterator[str]:
+def generate_answer_stream(
+    question: str, context: str, owner_name: str = "Vincent", facts: str = "", conversation: str = ""
+) -> Iterator[str]:
     """Yields raw text chunks as Groq produces them -- not markdown-stripped individually, since a
     marker like "**" could land split across chunks. Caller should tidy_markdown() the final text."""
-    prompt = build_prompt(question, context, owner_name)
+    prompt = build_prompt(question, context, owner_name, facts, conversation)
     stream = _create_with_retry(
         model=Config.GROQ_CHAT_MODEL,
         messages=[{"role": "user", "content": prompt}],

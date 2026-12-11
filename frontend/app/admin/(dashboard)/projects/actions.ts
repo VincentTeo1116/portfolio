@@ -24,6 +24,13 @@ function statusField(formData: FormData) {
   return status ? { status } : {};
 }
 
+/** { built_on } from the month field. Nothing is sent when it was and stays empty, so saving works before migration 033. */
+function builtOnField(formData: FormData) {
+  const month = String(formData.get("builtOn") ?? "");
+  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return { built_on: `${month}-01` };
+  return !month && formData.get("hadBuiltOn") ? { built_on: null } : {};
+}
+
 function caseStudyFields(formData: FormData) {
   if (formData.get("caseStudyEnabled") !== "true") return {};
   return {
@@ -69,6 +76,7 @@ export async function createProject(formData: FormData) {
       role: String(formData.get("role") ?? "") || null,
       impact: String(formData.get("impact") ?? "") || null,
       sort_order: count ?? 0,
+      ...builtOnField(formData),
       ...statusField(formData),
       ...caseStudyFields(formData),
       ...editorialSeoFields(formData),
@@ -103,6 +111,7 @@ export async function updateProject(formData: FormData) {
       role: String(formData.get("role") ?? "") || null,
       impact: String(formData.get("impact") ?? "") || null,
       updated_at: new Date().toISOString(),
+      ...builtOnField(formData),
       ...statusField(formData),
       ...caseStudyFields(formData),
       ...editorialSeoFields(formData),

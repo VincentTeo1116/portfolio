@@ -799,6 +799,15 @@
     });
   };
 
+  // Kept in this page only (gone on reload). The limits match what the server accepts.
+  ChatbotWidget.prototype._remember = function (question, answer) {
+    var turns = (this.history || []).concat(
+      { role: "user", content: question.slice(0, 600) },
+      { role: "assistant", content: String(answer || "").replace(/\*\*/g, "").slice(0, 600) }
+    );
+    this.history = turns.slice(-6);
+  };
+
   // Reads a newline-delimited-JSON stream from /api/chat/stream. Resolves once the
   // stream is done with something on screen (a full answer, or a partial one with an
   // explanatory note appended); only REJECTS when nothing was ever shown at all, which
@@ -811,7 +820,7 @@
     return fetch(streamUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question: question }),
+      body: JSON.stringify({ question: question, history: this.history || [] }),
     }).then(function (res) {
       if (res.status === 429) return rejectRateLimited(res);
       if (!res.ok || !res.body || !res.body.getReader) {
@@ -864,6 +873,7 @@
           if (isRealAnswer(msg)) {
             self._addSources(msg.sources, msg);
             self._addFollowUps(question, msg);
+            self._remember(question, msg.answer);
           }
           self._handleMeetingPrefill(msg.meeting_prefill);
         } else if (msg.type === "error") {
@@ -923,7 +933,7 @@
     return fetch(this.config.apiUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question: question }),
+      body: JSON.stringify({ question: question, history: this.history || [] }),
     })
       .then(function (res) {
         if (res.status === 429) return rejectRateLimited(res);
@@ -936,6 +946,7 @@
         if (isRealAnswer(data)) {
           self._addSources(data.sources, data);
           self._addFollowUps(question, data);
+          self._remember(question, data.answer);
         }
         self._handleMeetingPrefill(data.meeting_prefill);
       });

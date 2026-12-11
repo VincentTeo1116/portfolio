@@ -15,6 +15,9 @@ def stages(stream):
 
 class ChatProgressTests(unittest.TestCase):
     def setUp(self):
+        offline = patch.object(chat_route.catalogue, "get_facts", return_value="")  # no Supabase reads in tests
+        offline.start()
+        self.addCleanup(offline.stop)
         chat_route.clear_cache()
 
     def tearDown(self):

@@ -20,7 +20,7 @@ from pathlib import Path
 
 from src.config import Config
 from src.routes import chat as chat_route
-from src.services import retrieval
+from src.services import catalogue, retrieval
 from src.services.groq_service import BusyError, generate_answer
 
 from scripts.eval_cases import CASES, SMALL_TALK
@@ -49,7 +49,7 @@ def ask(question: str, matches: list[dict]) -> tuple[str, float]:
     for attempt in range(3):
         start = time.monotonic()
         try:
-            return generate_answer(question, context), time.monotonic() - start
+            return generate_answer(question, context, facts=catalogue.get_facts()), time.monotonic() - start
         except BusyError:
             time.sleep(30 * (attempt + 1))
     raise BusyError("Still rate limited after three attempts")
@@ -58,7 +58,7 @@ def ask(question: str, matches: list[dict]) -> tuple[str, float]:
 def ungrounded_numbers(answer: str, question: str, matches: list[dict]) -> list[str]:
     """Numbers in the answer that appear neither in the retrieved entries nor in the question."""
     live = [m for m in matches[: Config.TOP_K] if m["score"] >= Config.MIN_SCORE]
-    source = question + " " + " ".join(f"{m['metadata'].get('question', '')} {m['metadata'].get('answer', '')}" for m in live)
+    source = question + " " + catalogue.get_facts() + " " + " ".join(f"{m['metadata'].get('question', '')} {m['metadata'].get('answer', '')}" for m in live)
     known = set(NUMBER.findall(source))
     return [n for n in NUMBER.findall(answer) if n not in known]
 
