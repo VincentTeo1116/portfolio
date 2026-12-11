@@ -430,6 +430,10 @@ ol.pcw-list > li::before {
   gap: 6px;
 }
 .pcw-think-body .pcw-msg { max-width: 100%; }
+.pcw-think-body .pcw-sources { width: min(320px, 100%); }
+.pcw-think-body .pcw-followups { max-width: 100%; }
+.pcw-think-body .pcw-sources,
+.pcw-think-body .pcw-followups { margin-top: 2px; }
 .pcw-think-slot {
   position: relative;
   align-self: stretch;

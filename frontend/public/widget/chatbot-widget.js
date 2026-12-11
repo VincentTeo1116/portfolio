@@ -585,7 +585,7 @@
     inspect.appendChild(body);
     inspect.addEventListener("toggle", function () { self._scrollToBottom(); });
     wrap.appendChild(inspect);
-    this.messagesEl.appendChild(wrap);
+    (this.answerHost || this.messagesEl).appendChild(wrap); // under the answer, beside the orb, when there is one
     this._scrollToBottom();
   };
 
@@ -654,7 +654,7 @@
 
     if (!hasSources || UNKNOWN_RE.test(answer)) showCta();
     if (wrap.childNodes.length) {
-      this.messagesEl.appendChild(wrap);
+      (this.answerHost || this.messagesEl).appendChild(wrap); // under the answer, beside the orb, when there is one
       this._scrollToBottom();
     }
   };
@@ -707,6 +707,7 @@
     this.progressStart = Date.now();
     this.progressSearched = false;
     this.progressHasAnswer = false;
+    this.answerHost = null;
     this.progressText = null;
     this._setProgressText("Connecting to the assistant…");
     this._scrollToBottom();
@@ -742,6 +743,7 @@
   ChatbotWidget.prototype._answerBubble = function () {
     if (!this.progressEl || this.progressHasAnswer) return this._addMessage("bot", "");
     this.progressHasAnswer = true;
+    this.answerHost = this.progressBody; // sources and feedback for this answer line up under it
     this.progressOrb.className = "pcw-orbwrap pcw-orbwrap--rest";
     this.progressBody.removeChild(this.progressSlot);
     this.progressBody.removeChild(this.progressBars);
@@ -770,7 +772,10 @@
   // Takes the waiting row away, unless an answer has already been written into it: then only the orb is put to rest.
   ChatbotWidget.prototype._removeProgress = function () {
     if (this.progressEl && this.progressHasAnswer) this.progressOrb.className = "pcw-orbwrap pcw-orbwrap--rest";
-    else if (this.progressEl && this.progressEl.parentNode) this.progressEl.parentNode.removeChild(this.progressEl);
+    else if (this.progressEl && this.progressEl.parentNode) {
+      this.progressEl.parentNode.removeChild(this.progressEl);
+      this.answerHost = null;
+    }
     this._forgetProgress();
   };
 
