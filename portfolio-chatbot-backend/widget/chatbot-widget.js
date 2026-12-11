@@ -192,6 +192,38 @@
     return text;
   }
 
+  // Newly streamed words fade in. The bubble is redrawn on every chunk, so each chunk's arrival time is kept and its fade is
+  // resumed where it had got to, instead of restarting or being cut short.
+  var FADE_MS = 450;
+  function fadeRecent(node, marks) {
+    var now = Date.now();
+    var recent = marks.filter(function (m) { return now - m.at < FADE_MS; });
+    if (!recent.length || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null);
+    var texts = [];
+    var current;
+    while ((current = walker.nextNode())) texts.push(current);
+    var pos = 0;
+    texts.forEach(function (t) {
+      var start = pos;
+      var end = pos + t.data.length;
+      pos = end;
+      if (end <= recent[0].from) return;
+      var frag = document.createDocumentFragment();
+      var keep = Math.max(recent[0].from - start, 0);
+      if (keep) frag.appendChild(document.createTextNode(t.data.slice(0, keep)));
+      recent.forEach(function (m, k) {
+        var a = Math.max(m.from, start);
+        var b = Math.min(k + 1 < recent.length ? recent[k + 1].from : end, end);
+        if (b <= a) return;
+        var span = el("span", "pcw-w", { text: t.data.slice(a - start, b - start) });
+        span.style.animationDelay = m.at - now + "ms";
+        frag.appendChild(span);
+      });
+      t.parentNode.replaceChild(frag, t);
+    });
+  }
+
   function renderRich(node, text, streaming) {
     node.textContent = "";
     var source = String(text).replace(/\r/g, "");
@@ -646,53 +678,100 @@
     opening_meeting: "Opening the meeting form",
   };
 
+  // Which of the four bars a stage lights up, and how the orb behaves during it.
+  var PROGRESS_STEPS = {
+    checking_request: [0, ""],
+    searching_knowledge: [1, "pcw-orbwrap--search"],
+    preparing_answer: [2, "pcw-orbwrap--prep"],
+    writing_response: [3, "pcw-orbwrap--write"],
+    loading_saved_answer: [3, "pcw-orbwrap--write"],
+    opening_meeting: [3, "pcw-orbwrap--write"],
+  };
+
+  // While waiting: an orb, the current stage as one line of text, and four small bars. The stages are the ones the server
+  // reports, never invented. When the answer starts, the orb stays and the answer bubble takes the place of the text.
   ChatbotWidget.prototype._showProgress = function () {
-    var card = el("details", "pcw-progress");
-    var summary = el("summary", "pcw-progress-summary");
-    summary.appendChild(el("span", "pcw-progress-pulse", { "aria-hidden": "true" }));
-    this.progressLabel = el("span", "pcw-progress-label", { text: "Connecting to the assistant…", "aria-live": "polite" });
-    summary.appendChild(this.progressLabel);
-    card.appendChild(summary);
-    this.progressList = el("ol", "pcw-progress-list");
-    card.appendChild(this.progressList);
-    card.open = true;
-    this.messagesEl.appendChild(card);
-    this.progressEl = card;
-    this.progressActiveStep = null;
+    var row = el("div", "pcw-think");
+    this.progressOrb = el("div", "pcw-orbwrap", { "aria-hidden": "true" });
+    this.progressOrb.appendChild(el("div", "pcw-orb"));
+    row.appendChild(this.progressOrb);
+    this.progressBody = el("div", "pcw-think-body");
+    this.progressSlot = el("div", "pcw-think-slot", { "aria-live": "polite" });
+    this.progressBars = el("div", "pcw-think-bars", { "aria-hidden": "true" });
+    for (var i = 0; i < 4; i++) this.progressBars.appendChild(el("i"));
+    this.progressBody.appendChild(this.progressSlot);
+    this.progressBody.appendChild(this.progressBars);
+    row.appendChild(this.progressBody);
+    this.messagesEl.appendChild(row);
+    this.progressEl = row;
+    this.progressStart = Date.now();
+    this.progressSearched = false;
+    this.progressHasAnswer = false;
+    this.progressText = null;
+    this._setProgressText("Connecting to the assistant…");
     this._scrollToBottom();
+  };
+
+  // The old line slides up and out while the new one slides in from below.
+  ChatbotWidget.prototype._setProgressText = function (text) {
+    var old = this.progressText;
+    if (old) {
+      old.classList.add("pcw-think-text--out");
+      setTimeout(function () {
+        if (old.parentNode) old.parentNode.removeChild(old);
+      }, 320);
+    }
+    this.progressText = el("span", "pcw-think-text", { text: text });
+    this.progressSlot.appendChild(this.progressText);
   };
 
   ChatbotWidget.prototype._updateProgress = function (stage) {
     var label = PROGRESS_LABELS[stage];
-    if (!label || !this.progressEl) return;
+    if (!label || !this.progressEl || this.progressHasAnswer) return;
     this._hideTyping();
-    if (this.progressActiveStep) this.progressActiveStep.classList.remove("pcw-progress-step--active");
-    var step = el("li", "pcw-progress-step pcw-progress-step--active", { text: label });
-    this.progressList.appendChild(step);
-    this.progressActiveStep = step;
-    this.progressLabel.textContent = label + "…";
+    var step = PROGRESS_STEPS[stage] || [0, ""];
+    if (stage === "searching_knowledge") this.progressSearched = true;
+    this.progressOrb.className = "pcw-orbwrap " + step[1];
+    var bars = this.progressBars.childNodes;
+    for (var i = 0; i < bars.length; i++) bars[i].className = i < step[0] ? "pcw-done" : i === step[0] ? "pcw-on" : "";
+    this._setProgressText(label + "…");
     this._scrollToBottom();
+  };
+
+  // The bubble an answer is written into: beside the orb when one is showing, otherwise an ordinary message.
+  ChatbotWidget.prototype._answerBubble = function () {
+    if (!this.progressEl || this.progressHasAnswer) return this._addMessage("bot", "");
+    this.progressHasAnswer = true;
+    this.progressOrb.className = "pcw-orbwrap pcw-orbwrap--rest";
+    this.progressBody.removeChild(this.progressSlot);
+    this.progressBody.removeChild(this.progressBars);
+    var bubble = el("div", "pcw-msg pcw-msg-bot");
+    this.progressBody.appendChild(bubble);
+    this._scrollToBottom();
+    return bubble;
+  };
+
+  ChatbotWidget.prototype._forgetProgress = function () {
+    this.progressEl = this.progressOrb = this.progressBody = this.progressSlot = this.progressBars = this.progressText = null;
   };
 
   ChatbotWidget.prototype._finishProgress = function () {
     if (!this.progressEl) return;
-    if (!this.progressList.childNodes.length) {
-      this._removeProgress();
-      return;
+    if (!this.progressHasAnswer) return this._removeProgress();
+    // Only claimed when a search really ran: a greeting or a saved answer searched nothing.
+    if (this.progressSearched) {
+      var seconds = ((Date.now() - this.progressStart) / 1000).toFixed(1);
+      this.progressBody.appendChild(el("div", "pcw-think-note", { text: "Searched the portfolio · " + seconds + " s" }));
     }
-    if (this.progressActiveStep) this.progressActiveStep.classList.remove("pcw-progress-step--active");
-    this.progressEl.classList.add("pcw-progress--complete");
-    this.progressLabel.textContent = "How this answer was prepared";
-    this.progressEl.open = false;
-    this.progressEl = null;
+    this._forgetProgress();
+    this._scrollToBottom();
   };
 
+  // Takes the waiting row away, unless an answer has already been written into it: then only the orb is put to rest.
   ChatbotWidget.prototype._removeProgress = function () {
-    if (this.progressEl && this.progressEl.parentNode) this.progressEl.parentNode.removeChild(this.progressEl);
-    this.progressEl = null;
-    this.progressList = null;
-    this.progressLabel = null;
-    this.progressActiveStep = null;
+    if (this.progressEl && this.progressHasAnswer) this.progressOrb.className = "pcw-orbwrap pcw-orbwrap--rest";
+    else if (this.progressEl && this.progressEl.parentNode) this.progressEl.parentNode.removeChild(this.progressEl);
+    this._forgetProgress();
   };
 
   ChatbotWidget.prototype._showTyping = function () {
@@ -833,6 +912,8 @@
       var bubble = null;
       var text = "";
       var gotAnyChunk = false;
+      var marks = []; // where each streamed chunk starts in the shown text, and when it arrived
+      var shownLength = 0;
       var gotDone = false;
 
       function handleLine(line) {
@@ -848,27 +929,29 @@
           self._updateProgress(msg.stage);
         } else if (msg.type === "chunk") {
           gotAnyChunk = true;
-          if (self.progressEl) {
-            if (!self.progressList.childNodes.length) self._removeProgress();
-            else self.progressEl.open = false;
-          }
           if (!bubble) {
             self._hideTyping();
-            bubble = self._addMessage("bot", "");
+            bubble = self._answerBubble();
           }
           text += msg.text;
           renderRich(bubble, text, true);
+          var shown = bubble.textContent.length;
+          if (shown > shownLength) marks.push({ from: shownLength, at: Date.now() });
+          shownLength = shown;
+          if (marks.length > 40) marks.splice(0, marks.length - 40);
+          fadeRecent(bubble, marks);
           self._scrollToBottom();
         } else if (msg.type === "done") {
           gotDone = true;
-          self._finishProgress();
           if (!bubble) {
             self._hideTyping();
-            bubble = self._addMessage("bot", "");
+            bubble = self._answerBubble();
           }
           // Snap to the server's canonical answer (tidied, with key names in bold), even if the
           // raw streamed chunks briefly differed from it.
           renderRich(bubble, msg.answer || text || "Sorry, I couldn't find an answer to that.");
+          fadeRecent(bubble, marks);
+          self._finishProgress();
           // A greeting or a limit notice has nothing to inspect or rate, so it gets no sources panel or feedback row.
           if (isRealAnswer(msg)) {
             self._addSources(msg.sources, msg);

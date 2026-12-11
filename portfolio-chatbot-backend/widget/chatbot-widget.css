@@ -351,85 +351,143 @@ ol.pcw-list > li::before {
   border-bottom-left-radius: 4px;
 }
 
-.pcw-progress {
-  align-self: flex-start;
-  width: min(290px, 92%);
-  border: 1px solid var(--pcw-border);
-  border-radius: 14px;
-  background: var(--pcw-bot-bubble);
-  color: var(--pcw-fg);
-  overflow: hidden;
-}
-.pcw-progress-summary {
+/* Waiting for an answer: an orb, one line of status text and four small bars. The answer bubble later sits beside the orb. */
+.pcw-think {
+  align-self: stretch;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 9px;
-  min-height: 40px;
-  padding: 9px 13px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
+  animation: pcw-msg-in 0.2s ease;
 }
-.pcw-progress-summary::-webkit-details-marker { display: none; }
-.pcw-progress-summary::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  margin-left: auto;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  opacity: 0.65;
-  transition: transform 180ms ease;
-}
-.pcw-progress[open] .pcw-progress-summary::after { transform: rotate(225deg); }
-.pcw-progress-summary:focus-visible {
-  outline: 2px solid var(--pcw-link);
-  outline-offset: -3px;
-}
-.pcw-progress-pulse {
-  width: 8px;
-  height: 8px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--pcw-primary);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
-  animation: pcw-progress-pulse 1.5s ease-in-out infinite;
-}
-.pcw-progress--complete .pcw-progress-pulse {
-  background: #22a779;
-  animation: none;
-}
-@keyframes pcw-progress-pulse {
-  50% { box-shadow: 0 0 0 7px rgba(99, 102, 241, 0); }
-}
-.pcw-progress-list {
-  margin: 0 13px 12px 17px;
-  padding: 0 0 0 17px;
-  list-style: none;
-  border-left: 1px solid var(--pcw-border);
-}
-.pcw-progress-step {
+.pcw-orbwrap {
   position: relative;
-  padding: 3px 0 5px 2px;
-  color: var(--pcw-muted);
-  font-size: 11.5px;
-  line-height: 1.45;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-top: 4px;
 }
-.pcw-progress-step::before {
+.pcw-orb {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  position: relative;
+  background: conic-gradient(from 0deg, #6366f1, #a855f7, #d946ef, #22d3ee, #6366f1);
+  transition: filter 0.5s ease;
+  animation: pcw-orb-spin 2.2s linear infinite, pcw-orb-blob 3s ease-in-out infinite, pcw-orb-glow 1.8s ease-in-out infinite;
+}
+.pcw-orb::after {
   content: "";
   position: absolute;
-  left: -22px;
-  top: 9px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #22a779;
-  box-shadow: 0 0 0 3px var(--pcw-bot-bubble);
+  inset: 4px;
+  border-radius: inherit;
+  background: radial-gradient(circle at 35% 30%, #fff, rgba(255, 255, 255, 0.15) 70%);
+  filter: blur(1px);
 }
-.pcw-progress-step--active { color: var(--pcw-fg); font-weight: 600; }
-.pcw-progress-step--active::before { background: var(--pcw-primary); }
+.pcw-orbwrap::before,
+.pcw-orbwrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid #a855f7;
+  opacity: 0;
+  pointer-events: none;
+}
+.pcw-orbwrap--search::before { animation: pcw-orb-ripple 1.4s ease-out infinite; }
+.pcw-orbwrap--search::after { animation: pcw-orb-ripple 1.4s ease-out 0.7s infinite; }
+.pcw-orbwrap--search .pcw-orb { filter: hue-rotate(-35deg); }
+.pcw-orbwrap--prep .pcw-orb { filter: hue-rotate(25deg); animation-duration: 1.5s, 1.1s, 1.2s; }
+.pcw-orbwrap--write .pcw-orb { animation-duration: 0.9s, 1.4s, 0.8s; }
+.pcw-orbwrap--rest .pcw-orb {
+  animation: pcw-orb-settle 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  box-shadow: none;
+  filter: none;
+}
+@keyframes pcw-orb-spin { to { rotate: 360deg; } }
+@keyframes pcw-orb-blob {
+  0%, 100% { border-radius: 50%; }
+  33% { border-radius: 58% 42% 55% 45% / 45% 55% 42% 58%; }
+  66% { border-radius: 42% 58% 45% 55% / 58% 42% 55% 45%; }
+}
+@keyframes pcw-orb-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(168, 85, 247, 0); }
+}
+@keyframes pcw-orb-settle {
+  from { transform: scale(1.25); }
+  to { transform: scale(0.85); }
+}
+@keyframes pcw-orb-ripple {
+  from { transform: scale(1); opacity: 0.55; }
+  to { transform: scale(1.7); opacity: 0; }
+}
+.pcw-think-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.pcw-think-body .pcw-msg { max-width: 100%; }
+.pcw-think-slot {
+  position: relative;
+  align-self: stretch;
+  height: 20px;
+  margin-top: 7px;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.pcw-think-text {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  background: linear-gradient(90deg, var(--pcw-muted) 0 35%, var(--pcw-strong) 50%, var(--pcw-muted) 65% 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: pcw-think-shimmer 1.5s linear infinite, pcw-think-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.pcw-think-text--out { animation: pcw-think-out 0.3s ease both; }
+@keyframes pcw-think-shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -100% 0; }
+}
+@keyframes pcw-think-in { from { transform: translateY(100%); opacity: 0; } }
+@keyframes pcw-think-out { to { transform: translateY(-100%); opacity: 0; } }
+.pcw-think-bars {
+  display: flex;
+  gap: 4px;
+}
+.pcw-think-bars i {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--pcw-border);
+  transition: background 0.4s ease, width 0.4s ease;
+}
+.pcw-think-bars i.pcw-on { width: 22px; background: var(--pcw-primary); }
+.pcw-think-bars i.pcw-done { background: #a855f7; }
+.pcw-think-note {
+  padding-left: 2px;
+  font-size: 11px;
+  color: var(--pcw-muted);
+  animation: pcw-msg-in 0.3s ease;
+}
+.pcw-think-note::before {
+  content: "✓ ";
+  color: #22a779;
+}
+/* Newly streamed words. Opacity and blur only: a transform does nothing on inline text. */
+.pcw-w { animation: pcw-word-in 0.45s ease both; }
+@keyframes pcw-word-in { from { opacity: 0; filter: blur(3px); } }
 
 .pcw-suggestions {
   align-self: stretch;
@@ -811,8 +869,16 @@ ol.pcw-list > li::before {
   .pcw-msg,
   .pcw-status-dot--waking,
   .pcw-typing span,
-  .pcw-progress-pulse {
+  .pcw-think,
+  .pcw-orb,
+  .pcw-orbwrap::before,
+  .pcw-orbwrap::after,
+  .pcw-think-text,
+  .pcw-think-note,
+  .pcw-w {
     animation: none;
   }
-  .pcw-progress-summary::after { transition: none; }
+  .pcw-think-text--out { display: none; }
+  .pcw-orb,
+  .pcw-think-bars i { transition: none; }
 }
