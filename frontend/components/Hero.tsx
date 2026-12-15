@@ -27,6 +27,23 @@ function useIsDesktop() {
   return isDesktop;
 }
 
+const HERO_BUTTON =
+  "flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2.5 text-[13px] font-semibold transition-colors duration-200 active:scale-95 sm:inline-flex sm:w-auto sm:gap-2 sm:px-6 sm:py-3 sm:text-sm";
+
+const ICON_PATHS = {
+  projects: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
+  chat: <><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /><path d="M9 11h6M9 14h3.5" /></>,
+  resume: <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></>,
+};
+
+function ButtonIcon({ name }: { name: keyof typeof ICON_PATHS }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      {ICON_PATHS[name]}
+    </svg>
+  );
+}
+
 // Which section each step of the data, models, software idea leads to.
 const PIPELINE = [
   { stage: "Data", label: "Research", href: "#research" },
@@ -96,34 +113,34 @@ export default function Hero({ profile }: { profile: Profile }) {
               {profile.heroSummary}
             </p>
 
-            <div style={delay(0.55)} className="enter-rise mt-6 flex flex-wrap gap-3 sm:mt-10 sm:gap-4">
-              <MagneticButton>
-                <a
-                  href="#projects"
-                  className="rounded-full bg-indigo-500 px-6 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-indigo-400 hover:shadow-lg hover:shadow-indigo-500/30 active:scale-95 inline-block"
-                >
-                  Explore my projects
+            {/* Phones get short labels so all three buttons share one row; the full wording comes back from `sm` up. */}
+            <div style={delay(0.55)} className="enter-rise mt-6 flex gap-2 sm:mt-10 sm:flex-wrap sm:gap-4">
+              <MagneticButton className="min-w-0 flex-1 sm:flex-none">
+                <a href="#projects" className={`${HERO_BUTTON} bg-indigo-500 text-white hover:bg-indigo-400 hover:shadow-lg hover:shadow-indigo-500/30`}>
+                  <ButtonIcon name="projects" />
+                  <span className="sm:hidden">Projects</span>
+                  <span className="hidden sm:inline">Explore my projects</span>
                 </a>
               </MagneticButton>
-              <MagneticButton>
-                <button
-                  type="button"
-                  onClick={openChat}
-                  className="rounded-full border border-border px-6 py-3 text-sm font-semibold text-foreground transition-colors duration-200 hover:bg-foreground/5 active:scale-95 inline-block"
-                >
-                  Chat with my AI assistant <AnimatedArrow direction="down" />
+              <MagneticButton className="min-w-0 flex-1 sm:flex-none">
+                <button type="button" onClick={openChat} className={`${HERO_BUTTON} border border-border text-foreground hover:bg-foreground/5`}>
+                  <ButtonIcon name="chat" />
+                  <span className="sm:hidden">Ask AI</span>
+                  <span className="hidden sm:inline">Chat with my AI assistant</span>
                 </button>
               </MagneticButton>
               {/* Recruiters look for the resume first, so it's up here too. Contact owns the modal and listens for this event. */}
               {profile.contact.resumeUrl && (
-                <MagneticButton>
+                <MagneticButton className="min-w-0 flex-1 sm:flex-none">
                   <button
                     type="button"
                     data-analytics-event="resume_open"
                     onClick={() => window.dispatchEvent(new CustomEvent("portfolio:open-resume"))}
-                    className="rounded-full border border-border px-6 py-3 text-sm font-semibold text-foreground transition-colors duration-200 hover:bg-foreground/5 active:scale-95 inline-block"
+                    className={`${HERO_BUTTON} border border-border text-foreground hover:bg-foreground/5`}
                   >
-                    View resume
+                    <ButtonIcon name="resume" />
+                    <span className="sm:hidden">Resume</span>
+                    <span className="hidden sm:inline">View resume</span>
                   </button>
                 </MagneticButton>
               )}
