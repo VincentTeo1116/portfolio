@@ -7,6 +7,7 @@ import MagneticButton from "@/components/MagneticButton";
 import NeuralBackground from "@/components/NeuralBackground";
 import SplitText from "@/components/SplitText";
 import AnimatedArrow, { FlowArrow } from "@/components/AnimatedArrow";
+import ButtonIcon from "@/components/ButtonIcon";
 import ShortcutKey from "@/components/ShortcutKey";
 import { openChat } from "@/lib/chat-widget";
 import type { Profile } from "@/lib/types";
@@ -29,20 +30,6 @@ function useIsDesktop() {
 
 const HERO_BUTTON =
   "flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2.5 text-[13px] font-semibold transition-colors duration-200 active:scale-95 sm:inline-flex sm:w-auto sm:gap-2 sm:px-6 sm:py-3 sm:text-sm";
-
-const ICON_PATHS = {
-  projects: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
-  chat: <><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /><path d="M9 11h6M9 14h3.5" /></>,
-  resume: <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></>,
-};
-
-function ButtonIcon({ name }: { name: keyof typeof ICON_PATHS }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      {ICON_PATHS[name]}
-    </svg>
-  );
-}
 
 // Which section each step of the data, models, software idea leads to.
 const PIPELINE = [
@@ -153,8 +140,8 @@ export default function Hero({ profile }: { profile: Profile }) {
               </p>
             )}
 
-            <nav aria-label="Jump to a section" style={delay(0.65)} className="enter-rise mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7">
-              <ol className="flex flex-wrap items-center gap-2 text-text-subtle sm:gap-x-0 [&_.flow-arrow]:mx-1.5 [&_.flow-arrow]:w-8">
+            <nav aria-label="Jump to a section" style={delay(0.65)} className="enter-rise mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
+              <ol className="flex flex-wrap items-center gap-2 text-text-subtle sm:gap-x-0 [&_.flow-arrow]:mx-0.5! [&_.flow-arrow]:w-6!">
                 {PIPELINE.map((step, index) => (
                   <li key={step.href} className="flex items-center">
                     <a
@@ -169,9 +156,9 @@ export default function Hero({ profile }: { profile: Profile }) {
                   </li>
                 ))}
               </ol>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-text-secondary sm:border-l sm:border-border sm:pl-7">
-                <a href="#contact" className="font-medium text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-300">Contact me <AnimatedArrow /></a>
-                {profile.contact.github && <a href={profile.contact.github} target="_blank" rel="noreferrer" className="font-medium text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-300">GitHub <AnimatedArrow direction="up-right" /></a>}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-text-secondary sm:border-l sm:border-border sm:pl-5">
+                <a href="#contact" className="inline-flex items-center gap-1.5 font-medium text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-300"><ButtonIcon name="contact" /><span>Contact me <AnimatedArrow /></span></a>
+                {profile.contact.github && <a href={profile.contact.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-medium text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-300"><ButtonIcon name="github" /><span>GitHub <AnimatedArrow direction="up-right" /></span></a>}
               </div>
             </nav>
 

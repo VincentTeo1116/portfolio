@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence } from "motion/react";
+import ButtonIcon from "@/components/ButtonIcon";
 import MagneticButton from "@/components/MagneticButton";
 import Reveal from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
@@ -12,7 +13,7 @@ import type { Profile } from "@/lib/types";
 const ResumeModal = dynamic(() => import("@/components/ResumeModal"));
 
 const OUTLINE_BUTTON =
-  "inline-block rounded-full border border-border px-6 py-3 text-sm font-semibold text-foreground transition-colors duration-200 hover:bg-foreground/10 active:scale-95";
+  "inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full sm:w-auto border border-border px-3 py-3 sm:px-6 text-sm font-semibold text-foreground transition-colors duration-200 hover:bg-foreground/10 active:scale-95";
 
 export default function Contact({ profile }: { profile: Profile }) {
   const [resumeOpen, setResumeOpen] = useState(false);
@@ -45,59 +46,67 @@ export default function Contact({ profile }: { profile: Profile }) {
           )}
         </SectionHeading>
 
-        <div className="mt-10 flex flex-wrap gap-4">
-          <Reveal delay={0} direction="up">
-            <MagneticButton>
+        {/* Phones get a two-column grid so six buttons take four rows; wider screens wrap them naturally. */}
+        <div className="mt-10 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-4">
+          <Reveal delay={0} direction="up" className="col-span-2">
+            <MagneticButton className="w-full sm:w-auto">
               <a
                 href={`mailto:${profile.contact.email}`}
-                className="inline-block rounded-full bg-indigo-500 px-6 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-indigo-400 hover:shadow-lg hover:shadow-indigo-500/30 active:scale-95"
+                className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full sm:w-auto bg-indigo-500 px-3 py-3 sm:px-6 text-sm font-semibold text-white transition-colors duration-200 hover:bg-indigo-400 hover:shadow-lg hover:shadow-indigo-500/30 active:scale-95"
               >
+                <ButtonIcon name="contact" />
                 {profile.contact.email}
               </a>
             </MagneticButton>
           </Reveal>
-          <Reveal delay={50} direction="up">
-            <MagneticButton>
+          <Reveal delay={50} direction="up" className="col-span-2">
+            <MagneticButton className="w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent("portfolio:open-meeting-request"))}
-                className="inline-block rounded-full bg-indigo-500 px-6 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-indigo-400 hover:shadow-lg hover:shadow-indigo-500/30 active:scale-95"
+                className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full sm:w-auto bg-indigo-500 px-3 py-3 sm:px-6 text-sm font-semibold text-white transition-colors duration-200 hover:bg-indigo-400 hover:shadow-lg hover:shadow-indigo-500/30 active:scale-95"
               >
+                <ButtonIcon name="meeting" />
                 Request a meeting
               </button>
             </MagneticButton>
           </Reveal>
           {profile.contact.github && (
             <Reveal delay={100} direction="up">
-              <MagneticButton>
+              <MagneticButton className="w-full sm:w-auto">
                 <a href={profile.contact.github} target="_blank" rel="noreferrer" className={OUTLINE_BUTTON}>
+                  <ButtonIcon name="github" />
                   GitHub
                 </a>
               </MagneticButton>
             </Reveal>
           )}
           <Reveal delay={150} direction="up">
-            <MagneticButton>
+            <MagneticButton className="w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent("portfolio:open-testimonial-request"))}
                 className={OUTLINE_BUTTON}
               >
-                Leave a testimonial
+                <ButtonIcon name="testimonial" />
+                <span className="sm:hidden">Testimonial</span>
+                <span className="hidden sm:inline">Leave a testimonial</span>
               </button>
             </MagneticButton>
           </Reveal>
           <Reveal delay={200} direction="up">
-            <MagneticButton>
+            <MagneticButton className="w-full sm:w-auto">
               <a href={profile.contact.linkedin} target="_blank" rel="noreferrer" className={OUTLINE_BUTTON}>
+                <ButtonIcon name="linkedin" />
                 LinkedIn
               </a>
             </MagneticButton>
           </Reveal>
           {profile.contact.resumeUrl && (
             <Reveal delay={300} direction="up">
-              <MagneticButton>
+              <MagneticButton className="w-full sm:w-auto">
                 <button type="button" data-analytics-event="resume_open" onClick={() => setResumeOpen(true)} className={OUTLINE_BUTTON}>
+                  <ButtonIcon name="resume" />
                   Resume
                 </button>
               </MagneticButton>
