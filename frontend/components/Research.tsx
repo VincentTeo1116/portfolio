@@ -18,6 +18,8 @@ export default function Research({ research, children }: { research: Publication
   const previewPaper = research.find((r) => r.slug === previewSlug) ?? null;
 
   if (research.length === 0 && !children) return null;
+  // One paper alone would leave half the row empty, so it gets the full width.
+  const solo = research.length === 1;
 
   return (
     <section id="research" className="py-24 sm:py-32">
@@ -31,13 +33,13 @@ export default function Research({ research, children }: { research: Publication
         )}
         <div className="mt-8 grid gap-8 sm:grid-cols-2">
           {research.map((r, i) => (
-            <Reveal key={r.slug} delay={i * 80} direction={i % 2 === 0 ? "left" : "right"}>
+            <Reveal key={r.slug} delay={i * 80} direction={i % 2 === 0 ? "left" : "right"} className={solo ? "sm:col-span-2" : ""}>
               <TiltCard
                 id={`research-${r.slug}`}
-                className="group h-full scroll-mt-24 rounded-2xl border border-border bg-surface overflow-hidden transition-colors duration-300 hover:border-indigo-400/40 hover:shadow-2xl hover:shadow-indigo-500/10 target:border-indigo-400/70 target:ring-2 target:ring-indigo-400/40"
+                className={`${solo ? "lg:grid lg:grid-cols-2 " : ""}group h-full scroll-mt-24 rounded-2xl border border-border bg-surface overflow-hidden transition-colors duration-300 hover:border-indigo-400/40 hover:shadow-2xl hover:shadow-indigo-500/10 target:border-indigo-400/70 target:ring-2 target:ring-indigo-400/40`}
               >
                 <div
-                  className="relative aspect-[8/5] cursor-pointer overflow-hidden"
+                  className={`relative aspect-[8/5] cursor-pointer overflow-hidden ${solo ? "lg:aspect-auto lg:min-h-80" : ""}`}
                   onClick={() => setPreviewSlug(r.slug)}
                 >
                   <FitImage
@@ -47,7 +49,7 @@ export default function Research({ research, children }: { research: Publication
                     className="transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
-                <div className="p-6">
+                <div className={solo ? "p-6 lg:self-center lg:p-8" : "p-6"}>
                   <h3 className="font-semibold text-foreground text-lg leading-snug"><Link href={`/research/${r.slug}`} className="hover:text-indigo-500">{r.title}</Link></h3>
                   <p className="mt-3 text-sm text-text-secondary">
                     {r.authors.map((a, idx) => (

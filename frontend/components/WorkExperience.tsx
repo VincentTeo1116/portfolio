@@ -27,10 +27,12 @@ export default function WorkExperience({ experience }: { experience: WorkExperie
       <div className="mx-auto max-w-6xl px-6">
         <SectionHeading eyebrow="Experience" title="Working experience" />
 
-        <div className="mt-12 max-w-2xl">
+        <div className="mt-12">
           <Timeline className="space-y-10">
             {experience.map((exp, index) => (
               <TimelineItem key={exp.id} index={index}>
+                {/* Wide screens: who and when on the left, what was done on the right. Narrow screens stack them. */}
+                <div className="lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-10">
                 <div className="flex items-start gap-3">
                   {exp.logoUrl && (
                     <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-border bg-surface">
@@ -46,6 +48,7 @@ export default function WorkExperience({ experience }: { experience: WorkExperie
                   </div>
                 </div>
 
+                <div className="min-w-0 lg:[&>:first-child]:mt-0">
                 <DetailText detail={exp.detail} />
 
                 {exp.images.length > 0 && (
@@ -61,6 +64,8 @@ export default function WorkExperience({ experience }: { experience: WorkExperie
                     ))}
                   </div>
                 )}
+                </div>
+                </div>
               </TimelineItem>
             ))}
           </Timeline>

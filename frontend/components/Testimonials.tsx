@@ -15,13 +15,16 @@ function initials(name: string) {
 
 export default function Testimonials({ testimonials }: { testimonials: Testimonial[] }) {
   if (testimonials.length === 0) return null;
+  // One, two or four quotes fill two columns evenly; anything else reads better in three.
+  const count = testimonials.length;
+  const columns = count === 1 ? "max-w-2xl" : count === 2 || count === 4 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3";
 
   return (
     <section id="testimonials" className="py-24 sm:py-32">
       <div className="mx-auto max-w-6xl px-6">
         <SectionHeading eyebrow="Testimonials" title="What people say" />
 
-        <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={`mt-12 grid grid-cols-1 gap-8 ${columns}`}>
           {testimonials.map((t, i) => (
             <Reveal key={t.id} delay={i * 80} direction={i % 2 === 0 ? "left" : "right"}>
               <TiltCard className="h-full rounded-2xl border border-border bg-surface p-6">

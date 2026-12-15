@@ -6,6 +6,8 @@ import ContributionGraph from "@/components/ContributionGraph";
 import { getGithubStats } from "@/lib/github";
 
 // Renders nothing if GitHub's API fails or the URL isn't valid, so a GitHub hiccup can't break the homepage.
+const MIN_FOLLOWERS_SHOWN = 25;
+
 export default async function GithubStats({ githubUrl }: { githubUrl: string | undefined }) {
   const stats = await getGithubStats(githubUrl);
   if (!stats) return null;
@@ -18,9 +20,9 @@ export default async function GithubStats({ githubUrl }: { githubUrl: string | u
         <Reveal delay={100}>
           <div className="mt-8 flex flex-wrap gap-x-14 gap-y-6">
             <StatCounter value={stats.publicRepos} label="Public repos" />
-            {/* A zero reads as "nobody cares" rather than "just starting", so these only show once non-zero. */}
+            {/* A zero or tiny figure reads as "nobody cares" rather than "just starting", so these show only once they help. */}
             {stats.totalStars > 0 && <StatCounter value={stats.totalStars} label="Stars earned" />}
-            {stats.followers > 0 && <StatCounter value={stats.followers} label="Followers" />}
+            {stats.followers >= MIN_FOLLOWERS_SHOWN && <StatCounter value={stats.followers} label="Followers" />}
             {stats.contributions && (
               <StatCounter value={stats.contributions.totalContributions} label="Contributions (1y)" />
             )}

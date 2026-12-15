@@ -8,7 +8,6 @@ import NeuralBackground from "@/components/NeuralBackground";
 import SplitText from "@/components/SplitText";
 import AnimatedArrow, { FlowArrow } from "@/components/AnimatedArrow";
 import ButtonIcon from "@/components/ButtonIcon";
-import ShortcutKey from "@/components/ShortcutKey";
 import { openChat } from "@/lib/chat-widget";
 import type { Profile } from "@/lib/types";
 
@@ -29,7 +28,7 @@ function useIsDesktop() {
 }
 
 const HERO_BUTTON =
-  "flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2.5 text-[13px] font-semibold transition-colors duration-200 active:scale-95 sm:inline-flex sm:w-auto sm:gap-2 sm:px-6 sm:py-3 sm:text-sm";
+  "flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2.5 text-[13px] font-semibold transition-colors duration-200 active:scale-95 sm:inline-flex sm:w-auto sm:gap-2 sm:px-5 sm:py-3 sm:text-sm";
 
 // Which section each step of the data, models, software idea leads to.
 const PIPELINE = [
@@ -101,7 +100,7 @@ export default function Hero({ profile }: { profile: Profile }) {
             </p>
 
             {/* Phones get short labels so all three buttons share one row; the full wording comes back from `sm` up. */}
-            <div style={delay(0.55)} className="enter-rise mt-6 flex gap-2 sm:mt-10 sm:flex-wrap sm:gap-4">
+            <div style={delay(0.55)} className="enter-rise mt-6 flex gap-2 sm:mt-10 sm:flex-wrap sm:gap-3">
               <MagneticButton className="min-w-0 flex-1 sm:flex-none">
                 <a href="#projects" className={`${HERO_BUTTON} bg-indigo-500 text-white hover:bg-indigo-400 hover:shadow-lg hover:shadow-indigo-500/30`}>
                   <ButtonIcon name="projects" />
@@ -161,12 +160,6 @@ export default function Hero({ profile }: { profile: Profile }) {
                 {profile.contact.github && <a href={profile.contact.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-medium text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-300"><ButtonIcon name="github" /><span>GitHub <AnimatedArrow direction="up-right" /></span></a>}
               </div>
             </nav>
-
-            <p style={delay(0.65)} className="enter-rise mt-6 hidden text-xs text-text-subtle sm:block">
-              Press{" "}
-              <kbd className="whitespace-nowrap rounded border border-border bg-surface px-1.5 py-0.5 text-text-secondary"><ShortcutKey /></kbd>{" "}
-              to search, or open the terminal in the corner {"↙"}
-            </p>
           </div>
         </div>
 

@@ -200,7 +200,7 @@ export default function RapidKlForecastChart() {
               width={width}
               height={height}
               role="img"
-              aria-label={`Daily entries for ${view.series.label}: the last ${view.history.length} days and a forecast for the next ${view.days.length} days. The same forecast is in the table below.`}
+              aria-label={`Daily entries for ${view.series.label}: the last ${view.history.length} days and a forecast for the next ${view.days.length} days. The same forecast is in the daily figures below.`}
               className="touch-pan-y select-none"
               onPointerMove={(e) => track(e.clientX, e.currentTarget)}
               onPointerDown={(e) => track(e.clientX, e.currentTarget)}
@@ -306,6 +306,20 @@ export default function RapidKlForecastChart() {
             off by {(view.accuracy.model * 100).toFixed(1)}% on average.
           </p>
 
+          {data && data.track.length > 0 && (
+          <p className="mt-3 text-sm leading-relaxed text-text-secondary">
+            <strong className="text-foreground">Track record:</strong> {data.track.length} network forecasts published here have since been checked against the
+            real figures, with an average error of{" "}
+            {((data.track.reduce((sum, t) => sum + Math.abs(t.forecast - t.actual), 0) / data.track.reduce((sum, t) => sum + t.actual, 0)) * 100).toFixed(1)}%.
+            </p>
+          )}
+          {/* Folded by default to keep the homepage short. A native <details> still opens without JavaScript. */}
+          <details className="group mt-4 border-t border-border pt-3">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium text-indigo-600 dark:text-indigo-300 [&::-webkit-details-marker]:hidden">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+              <span className="group-open:hidden">Show the daily figures and how past forecasts did</span>
+              <span className="hidden group-open:inline">Hide the daily figures</span>
+            </summary>
           <div className="mt-5 overflow-x-auto">
             <table className="w-full min-w-[30rem] text-left text-sm tabular-nums">
               <caption className="sr-only">Forecast entries per day for {view.series.label}</caption>
@@ -346,11 +360,6 @@ export default function RapidKlForecastChart() {
 
           {data && data.track.length > 0 && (
             <div className="mt-5 space-y-2 border-t border-border pt-4 text-sm leading-relaxed text-text-secondary">
-              <p>
-                <strong className="text-foreground">Track record:</strong> {data.track.length} network forecasts published here have since been checked against the
-                real figures, with an average error of{" "}
-                {((data.track.reduce((sum, t) => sum + Math.abs(t.forecast - t.actual), 0) / data.track.reduce((sum, t) => sum + t.actual, 0)) * 100).toFixed(1)}%.
-              </p>
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-medium text-foreground">Whole network: the forecast made the day before, against what happened</p>
@@ -430,6 +439,7 @@ export default function RapidKlForecastChart() {
               )}
             </div>
           )}
+          </details>
         </>
       )}
     </div>
