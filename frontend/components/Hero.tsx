@@ -27,6 +27,13 @@ function useIsDesktop() {
   return isDesktop;
 }
 
+// Which section each step of the data -> models -> software idea leads to.
+const PIPELINE = [
+  { stage: "Data", label: "Research", href: "#research" },
+  { stage: "Models", label: "Model demos", href: "#model-demo" },
+  { stage: "Software", label: "Projects", href: "#projects" },
+];
+
 export default function Hero({ profile }: { profile: Profile }) {
   const rotateX = useMotionValue(0);
   const rotateY = useMotionValue(0);
@@ -130,11 +137,28 @@ export default function Hero({ profile }: { profile: Profile }) {
               </p>
             )}
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-text-secondary">
-              <a href="#contact" className="font-medium text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-300">Contact me <AnimatedArrow /></a>
-              {profile.contact.github && <a href={profile.contact.github} target="_blank" rel="noreferrer" className="font-medium text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-300">GitHub <AnimatedArrow direction="up-right" /></a>}
-              <span className="inline-flex items-center font-mono text-xs tracking-wide">Data <FlowArrow /> Models <FlowArrow /> Software</span>
-            </div>
+            {/* A shortcut row: the data -> models -> software idea, with each step a real link to the section that shows it. */}
+            <nav aria-label="Jump to a section" style={delay(0.65)} className="enter-rise mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7">
+              <ol className="flex flex-wrap items-center gap-2 text-text-subtle sm:gap-x-0 [&_.flow-arrow]:mx-1.5 [&_.flow-arrow]:w-8">
+                {PIPELINE.map((step, index) => (
+                  <li key={step.href} className="flex items-center">
+                    <a
+                      href={step.href}
+                      className="group flex flex-col rounded-xl border border-border bg-surface/70 px-3 py-1.5 backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:border-indigo-400/60 hover:shadow-md hover:shadow-indigo-500/10 sm:px-3.5 sm:py-2"
+                    >
+                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-text-subtle transition-colors group-hover:text-indigo-500 dark:group-hover:text-indigo-300">{step.stage}</span>
+                      <span className="text-sm font-medium text-foreground">{step.label}</span>
+                    </a>
+                    {/* On a phone the chips wrap, and an arrow left at the end of a line points at nothing, so the arrows are desktop only. */}
+                    {index < PIPELINE.length - 1 && <span className="hidden sm:inline-flex"><FlowArrow /></span>}
+                  </li>
+                ))}
+              </ol>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-text-secondary sm:border-l sm:border-border sm:pl-7">
+                <a href="#contact" className="font-medium text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-300">Contact me <AnimatedArrow /></a>
+                {profile.contact.github && <a href={profile.contact.github} target="_blank" rel="noreferrer" className="font-medium text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-300">GitHub <AnimatedArrow direction="up-right" /></a>}
+              </div>
+            </nav>
 
             <p style={delay(0.65)} className="enter-rise mt-6 hidden text-xs text-text-subtle sm:block">
               Press{" "}

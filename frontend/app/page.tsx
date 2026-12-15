@@ -17,6 +17,7 @@ import Contact from "@/components/Contact";
 import SectionHeading from "@/components/SectionHeading";
 import LatestWriting from "@/components/LatestWriting";
 import ChatWidgetLoader from "@/components/ChatWidgetLoader";
+import AnchorScrollFix from "@/components/AnchorScrollFix";
 import CommandPalette from "@/components/CommandPalette";
 import TerminalEasterEgg from "@/components/TerminalEasterEgg";
 import MeetingRequestLauncher from "@/components/MeetingRequestLauncher";
@@ -122,6 +123,7 @@ export default async function Home() {
       </main>
       <MobileActionBar profile={profile} />
       <ChatWidgetLoader profile={profile} />
+      <AnchorScrollFix />
       <CommandPalette profile={profile} projects={projects} research={research} />
       <TerminalEasterEgg
         profile={profile}
