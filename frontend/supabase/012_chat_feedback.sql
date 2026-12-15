@@ -1,5 +1,4 @@
--- Thumbs up/down that visitors give chatbot answers; read back in /admin/chatbot (see portfolio-chatbot-backend/src/services/chat_logging.py).
--- Insert-only from the backend's anon key; only an authenticated admin session can read or clear it.
+-- Thumbs up/down on chatbot answers: the backend inserts, only the admin can read or clear (see /admin/chatbot).
 
 create table public.chat_feedback (
   id uuid primary key default gen_random_uuid(),

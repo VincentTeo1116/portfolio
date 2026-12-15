@@ -12,7 +12,7 @@ import AnimatedArrow from "@/components/AnimatedArrow";
 import PartHeading from "@/components/PartHeading";
 import type { Publication } from "@/lib/types";
 
-/** Published papers, followed by whatever is passed as children (the final year project) as a second part of the same section. */
+/** Children (the final year project) render as a second part of the same section. */
 export default function Research({ research, children }: { research: Publication[]; children?: ReactNode }) {
   const [previewSlug, setPreviewSlug] = useState<string | null>(null);
   const previewPaper = research.find((r) => r.slug === previewSlug) ?? null;

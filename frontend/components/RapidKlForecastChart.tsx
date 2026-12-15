@@ -29,7 +29,7 @@ function niceMax(value: number) {
   return step * 4;
 }
 
-/** Daily Rapid KL station entries: recent actuals, then the model's forecast for the coming days with a likely range, for the network, a line or a station. */
+/** Recent actual station entries, then the forecast with a likely range, for the network, a line or a station. */
 export default function RapidKlForecastChart() {
   const boxRef = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<RapidKlForecast | null>(null);
@@ -55,7 +55,7 @@ export default function RapidKlForecastChart() {
           .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
           .then((json: RapidKlForecast) => {
             setData(json);
-            // The data is normally one or two days behind; much older than that means the daily refresh has stopped.
+            // Data normally lags a day or two; much older than that means the daily refresh has stopped.
             setStale((Date.now() - utc(json.dataThrough).getTime()) / 86400000 > 6);
           })
           .catch(() => setFailed(true));
@@ -95,7 +95,7 @@ export default function RapidKlForecastChart() {
     return { series, history, days, forecast, low: take(series.low), high: take(series.high), usual: take(series.usual), max: niceMax(peak), first, busiest, quietest, accuracy };
   }, [data, seriesId, span]);
 
-  // Forecasts made the day before, now checked against the real figure. Only the whole network is scored, so lines and stations show none.
+  // Day-ahead forecasts checked against real figures. Only the network is scored, so lines and stations show none.
   const scored = useMemo(() => (data ? data.track.filter((t) => t.daysAhead === 1).slice(-7).reverse() : []), [data]);
   const past = useMemo(() => {
     if (!data || !view || seriesId !== "ALL") return [];
@@ -222,7 +222,6 @@ export default function RapidKlForecastChart() {
                     {dateAt(i).getUTCDate()} {MONTH[dateAt(i).getUTCMonth()]}
                   </text>
                 ))}
-              {/* Forecast region: starts after the last day with data. */}
               <line x1={x(split - 0.5)} x2={x(split - 0.5)} y1={M.top} y2={M.top + innerH} stroke="var(--text-subtle)" strokeWidth={1} />
               <text x={x(split - 0.5) + 6} y={M.top + 10} fontSize={11} fill="var(--text-muted)">
                 Forecast

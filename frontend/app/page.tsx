@@ -27,7 +27,7 @@ import { SITE_URL, absoluteUrl, jsonLdString } from "@/lib/seo";
 import { latestArticles } from "@/lib/writing";
 import { getProfile, getProjects, getResearch, getFyp, getHackathonPhotos, getWorkExperience, getTestimonials } from "@/lib/data";
 
-// Prerendered + cached; admin saves bust this instantly via revalidatePath("/"), this is just a safety-net refresh in case one of those is ever missed.
+// Admin saves refresh this right away via revalidatePath("/"); the hourly refresh is only a safety net.
 export const revalidate = 3600;
 
 export default async function Home() {
@@ -42,7 +42,7 @@ export default async function Home() {
     getTestimonials(),
   ]);
 
-  // Tells search engines this page is the profile of the Person described in the root layout, and lists the work it links to.
+  // Tells search engines this page is the profile of the Person from the root layout, and lists the work it links to.
   const profilePageJsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -75,7 +75,7 @@ export default async function Home() {
       <Nav profile={profile} />
       <main className="flex-1 overflow-x-clip">
         <Hero profile={profile} />
-        {/* Each section below is its own <Suspense> unit. Nothing here waits on data (there is no fallback to show); the boundaries are for the browser: React then makes the page interactive one section at a time, pausing between them, instead of in a single long pass that froze slow phones for seconds. Hero, navigation and Contact (which owns the resume viewer) stay outside so they are ready first. */}
+        {/* Separate Suspense units so React hydrates one section at a time; a single long pass froze slow phones for seconds. */}
         <Suspense>
           <About profile={profile} research={research} />
         </Suspense>
@@ -85,7 +85,7 @@ export default async function Home() {
         <Suspense>
           <Projects projects={projects} />
         </Suspense>
-        {/* Proof first: something a visitor can use, then the story behind it, then who has worked with me. */}
+        {/* Proof first: something to use, then the story behind it, then who has worked with me. */}
         <Suspense>
           <ModelDemo caseStudies={projects.map((p) => p.slug)} />
         </Suspense>

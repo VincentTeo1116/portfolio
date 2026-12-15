@@ -6,16 +6,15 @@ export type EngineeringArticle = {
   description: string;
   published: string;
   updated: string;
-  /** Paragraphs may contain links written as [text](https://... or /path). A section can end with one chart from components/ArticleFigure.tsx. */
+  /** Paragraphs can hold links written as [text](https://... or /path). A section can end with one chart. */
   sections: { id: string; title: string; paragraphs: string[]; figure?: { id: ArticleFigureId; caption: string } }[];
-  /** The case study or demo this article is about, shown first in the links under the article. Defaults to the chatbot case study. */
+  /** Shown first in the links under the article. Defaults to the chatbot case study. */
   related?: { href: string; label: string };
-  /** Not published yet: visible when running the site locally, hidden on the live site (pages, lists, sitemap). Remove the line to publish, and set both dates to that day. */
+  /** Draft: shows locally, hidden on the live site. Remove the line to publish and set both dates to that day. */
   draft?: boolean;
 };
 
-// Original implementation notes. Update the dates when the text materially changes.
-// Results are deliberately described only when measurements are available.
+// Update the dates when the text really changes, and only describe results that were measured.
 const allArticles: EngineeringArticle[] = [
   {
     slug: "supabase-rag-knowledge-sync",
@@ -367,10 +366,10 @@ const allArticles: EngineeringArticle[] = [
   },
 ];
 
-// The live site only shows published articles; drafts appear when the site runs locally so they can be read before publishing.
+// Drafts only show when the site runs locally.
 export const articles: EngineeringArticle[] = allArticles.filter((article) => !article.draft || process.env.NODE_ENV !== "production");
 
-/** Newest first; articles published on the same day keep the order they are listed in above. */
+/** Newest first; same-day articles keep the order they're listed in above. */
 export function latestArticles(limit = articles.length) {
   return [...articles].sort((a, b) => b.published.localeCompare(a.published)).slice(0, limit);
 }

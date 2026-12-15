@@ -1,10 +1,4 @@
--- Keeps the "last changed" time of projects and research papers correct however they are edited. Until now only saving the form in
--- /admin set it, so publishing or hiding from the list, adding images, or editing in the SQL or table editor left an old date in
--- the sitemap, and search engines had no sign that the page was worth visiting again.
---
--- Changing only the position (sort_order) does not count: reordering the list does not change a page.
---
--- Safe to run more than once. After running it, press "Refresh site" on the /admin home page.
+-- Triggers keep "last changed" current on projects and research however they're edited. Reordering doesn't count.
 
 create or replace function public.touch_updated_at() returns trigger language plpgsql as $$
 begin

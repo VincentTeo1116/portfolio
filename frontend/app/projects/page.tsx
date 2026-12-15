@@ -4,9 +4,7 @@ import AnimatedArrow from "@/components/AnimatedArrow";
 import { getProjects } from "@/lib/data";
 import { SITE_URL, absoluteUrl, contentMetadata, jsonLdString, metaDescription } from "@/lib/seo";
 
-// Every project on one page, each with a plain link to its own page. The homepage shows the same projects inside a long page with
-// a "show all" button; this list gives visitors and search engines one short page from which every project is one step away.
-// Saving a project in admin refreshes it straight away; the hourly refresh is a safety net.
+// One short page that links every project, for visitors and search engines. Hourly refresh is a safety net.
 export const revalidate = 3600;
 
 export const metadata = contentMetadata(

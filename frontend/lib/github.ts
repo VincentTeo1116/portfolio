@@ -12,7 +12,7 @@ export type GithubStats = {
   followers: number;
   totalStars: number;
   topLanguages: string[];
-  // null if GITHUB_TOKEN isn't set or the GraphQL call fails; the other stats work fine without it.
+  // null when GITHUB_TOKEN isn't set or the GraphQL call fails; the other stats still work.
   contributions: ContributionCalendar | null;
 };
 
@@ -33,7 +33,7 @@ export type GithubRepository = {
 type GithubRepo = { stargazers_count?: number; language?: string | null; fork?: boolean };
 type GithubUser = { public_repos?: number; followers?: number };
 
-// Public repos for the GitHub exhibition, minus forks and the portfolio's own repo. Cached 6h, fails quietly.
+// Leaves out forks and the portfolio's own repo. Cached 6h, fails quietly.
 export async function getGithubRepositories(
   githubUrl: string | undefined | null,
 ): Promise<{ username: string; repositories: GithubRepository[] } | null> {
@@ -94,7 +94,7 @@ async function fetchLanguages(url: string, token?: string): Promise<Response> {
   return fetch(url, { headers, next: { revalidate: 21600 }, signal: AbortSignal.timeout(5000) });
 }
 
-// Top languages by code size for one repo. Cached 6h server-side (shared across every visitor, not just within one person's session). Uses GITHUB_TOKEN if set for the higher authenticated rate limit, but falls back to an unauthenticated request if that token is missing or has gone bad (expired/revoked) -- never worse than the old client-side fetch, which never had a token at all.
+// Cached 6h for every visitor. Uses GITHUB_TOKEN when set, and falls back to no token if it's missing or bad.
 export async function getRepoLanguages(owner: string, repo: string): Promise<RepoLanguage[]> {
   const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/languages`;
   const token = process.env.GITHUB_TOKEN;
@@ -117,7 +117,7 @@ export async function getRepoLanguages(owner: string, repo: string): Promise<Rep
   }
 }
 
-// Pulls the username out of a github.com profile URL; null if it isn't actually one.
+// null if the URL isn't a github.com profile.
 export function extractUsername(githubUrl: string): string | null {
   try {
     const u = new URL(githubUrl);
@@ -129,7 +129,7 @@ export function extractUsername(githubUrl: string): string | null {
   }
 }
 
-// The contribution calendar only exists via GraphQL (needs a token, still just public data). Null on any failure.
+// The contribution calendar only exists in GraphQL, which needs a token. null on any failure.
 async function getGithubContributions(username: string): Promise<ContributionCalendar | null> {
   const token = process.env.GITHUB_TOKEN;
   if (!token) return null;
@@ -180,7 +180,7 @@ async function getGithubContributions(username: string): Promise<ContributionCal
   }
 }
 
-// Builds our own stats from the unauthenticated REST API instead of a third-party image, so it matches our theme. Cached 6h to stay well under GitHub's rate limit. Returns null on any failure so the section just doesn't render.
+// Built from the REST API so it matches our theme. Cached 6h to stay under the rate limit; null on any failure.
 export async function getGithubStats(githubUrl: string | undefined | null): Promise<GithubStats | null> {
   if (!githubUrl) return null;
   const username = extractUsername(githubUrl);

@@ -16,7 +16,7 @@ export default function ResearchForm({
   research?: Publication;
   action: (formData: FormData) => Promise<ActionResult>;
   submitLabel: string;
-  /** Where to go after a successful save (edit forms); create actions return their own redirectTo. */
+  /** Edit forms only; create actions return their own redirectTo. */
   redirectTo?: string;
   editorialEnabled?: boolean;
 }) {

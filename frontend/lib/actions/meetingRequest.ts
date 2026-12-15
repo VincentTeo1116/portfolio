@@ -16,10 +16,10 @@ export async function submitMeetingRequest(
   _prevState: MeetingRequestState,
   formData: FormData
 ): Promise<MeetingRequestState> {
-  // Honeypot: real visitors never see or fill this field, so a non-empty value means a bot. Fake success rather than an error, so the bot doesn't learn to adjust and try again.
+  // Honeypot: only bots fill this hidden field, so fake a success and they won't adjust and retry.
   if (String(formData.get("website") ?? "").trim()) return { ok: true };
 
-  // Every submission emails the owner, so this is the form most worth protecting: a handful per visitor per 10 minutes.
+  // Every submission emails the owner, so allow only a handful per visitor per 10 minutes.
   if (await tooManyRequests("meeting-request", 5, 10 * 60 * 1000)) return { ok: false, error: RATE_LIMIT_MESSAGE };
 
   const input = {
@@ -31,7 +31,7 @@ export async function submitMeetingRequest(
     message: String(formData.get("message") ?? ""),
   };
 
-  // Re-validate here even though the client already checked -- client-side validation is only ever a UX convenience, never a security boundary; it can be bypassed by anyone submitting the form directly.
+  // Checked again on the server, since anyone can skip the client checks by posting the form directly.
   const errors = validateMeetingRequest(input);
   if (hasErrors(errors)) return { ok: false, errors };
   if (!(await passesHumanCheck(formData))) return { ok: false, error: HUMAN_CHECK_MESSAGE };
@@ -52,7 +52,7 @@ export async function submitMeetingRequest(
     return { ok: false, error: "Something went wrong submitting your request. Please try again or email me directly." };
   }
 
-  // Runs after the response is already sent, so a slow/misconfigured/unset email provider can never delay or fail the visitor's submission -- it already succeeded above regardless of whether this notification goes out.
+  // Runs after the response is sent, so a slow or missing email provider can't fail the submission.
   after(async () => {
     const profile = await getProfile().catch(() => null);
     if (profile?.contact.email) {

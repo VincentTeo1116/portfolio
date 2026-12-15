@@ -10,7 +10,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
   const [isDark, setIsDark] = useState<boolean | null>(null);
 
   useEffect(() => {
-    // document.documentElement isn't available during SSR, and the server has no way to know what the early inline theme script (app/layout.tsx's THEME_INIT_SCRIPT) set on <html> in the browser -- computing this during render instead (e.g. a lazy useState initializer) would mismatch the server-rendered "no icon yet" output and trigger a hydration error. Deferring to an effect is the correct fix here, not a lint issue.
+    // Read in an effect: the server can't know what the inline theme script in app/layout.tsx set on <html>.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsDark(document.documentElement.classList.contains("dark"));
   }, []);
@@ -44,7 +44,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
       return;
     }
 
-    // The browser snapshots the old page, paints the new theme underneath, then this reveals it as a circle growing from the button. The reveal runs on the compositor, so it stays smooth on any page, however long the repaint took.
+    // The new theme is revealed as a circle growing from the button; it runs on the compositor, so it stays smooth.
     const rect = event.currentTarget.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;

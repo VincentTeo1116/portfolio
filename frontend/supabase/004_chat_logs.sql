@@ -1,6 +1,4 @@
--- Lets the chatbot backend log every question visitors ask, so the admin can see what people actually want to know (see portfolio-chatbot-backend/src/services/chat_logging.py).
---
--- Insert-only from the backend's anon key; only an authenticated admin session can read the log back (visitors' questions are not publicly queryable).
+-- Chatbot question log: the backend inserts (src/services/chat_logging.py), only the admin can read.
 
 create table public.chat_logs (
   id uuid primary key default gen_random_uuid(),
@@ -16,6 +14,6 @@ create index on public.chat_logs (created_at desc);
 
 alter table public.chat_logs enable row level security;
 
--- No "public read" policy on purpose -- unlike the content tables, this one holds visitor questions and should not be readable with the public anon key.
+-- No "public read" policy on purpose: visitor questions must not be readable with the anon key.
 create policy "anon insert" on public.chat_logs for insert with check (true);
 create policy "admin read" on public.chat_logs for select using (auth.role() = 'authenticated');

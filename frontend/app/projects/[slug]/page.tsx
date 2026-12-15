@@ -10,8 +10,7 @@ import { SITE_URL, absoluteUrl, jsonLdString, metaDescription, pageTitle } from 
 import { CASE_STUDY_SECTIONS } from "@/lib/project-case-study";
 import { articles } from "@/lib/writing";
 
-// Built once and served from the cache. Saving a project in admin refreshes these pages straight away (revalidatePath in the
-// admin actions); the hourly refresh is a safety net. Without generateStaticParams each visit rebuilt the page from the database.
+// Admin saves refresh these right away, hourly is a safety net. generateStaticParams is what lets them be cached.
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
@@ -53,14 +52,13 @@ export default async function ProjectCaseStudyPage({ params }: { params: Promise
   const project = projects.find((p) => p.slug === slug);
   if (!project) notFound();
 
-  // Articles in lib/writing.ts that say they are about this project (their "related" link points here).
+  // Articles in lib/writing.ts whose "related" link points at this project.
   const written = articles.filter((article) => article.related?.href === `/projects/${project.slug}`);
   const primaryLink = project.links[0];
   const repoLink = project.links.find((l) => /github\.com/i.test(l.url));
   const projectUrl = `${SITE_URL}/projects/${project.slug}`;
   const sections = CASE_STUDY_SECTIONS.filter(({ key }) => project.caseStudy?.[key]);
-  // The next few projects in the site's order, wrapping round at the end. Taken in turn like this, every project is linked from the
-  // same number of other project pages, so none is left reachable from the homepage only.
+  // Next few projects in site order, wrapping round, so every project is linked from other project pages.
   const position = projects.indexOf(project);
   const more = projects.length > 1
     ? Array.from({ length: Math.min(4, projects.length - 1) }, (_, step) => projects[(position + step + 1) % projects.length])

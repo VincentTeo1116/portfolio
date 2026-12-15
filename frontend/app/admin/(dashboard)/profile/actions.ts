@@ -23,7 +23,7 @@ export async function saveProfile(
     return { error: "Invalid skills data." };
   }
 
-  // Defensive clamp -- the admin UI only ever sends 1-5, but guard the stored data against anything malformed slipping through (e.g. a hand-edited request).
+  // The admin UI only sends 1-5, but clamp anyway in case of a hand-edited request.
   const cleanSkills = skills.map((s, i) => ({
     category: s.category,
     sort_order: i,
@@ -87,7 +87,7 @@ export async function uploadResume(formData: FormData): Promise<{ publicUrl?: st
   await requireAdmin();
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "No file provided." };
-  // The inline preview modal embeds this in an <iframe>, which only reliably renders PDFs across browsers -- reject anything else up front rather than accept a file that would silently fail to preview later.
+  // PDFs only: the preview modal shows this in an iframe, and other file types would fail to preview.
   if (file.type !== "application/pdf") return { error: "Please upload a PDF file." };
 
   const supabase = await createClient();
@@ -95,7 +95,7 @@ export async function uploadResume(formData: FormData): Promise<{ publicUrl?: st
     const { data: current } = await supabase.from("profile").select("resume_path").eq("id", 1).single();
     const { path, publicUrl } = await uploadFixedPdf(supabase, "profile", "resume", file);
 
-    // Clean up a stale file from a previous upload with a different extension (rare, since we only accept PDFs now, but harmless to guard against old data).
+    // Remove a leftover file from an older upload with a different extension.
     if (current?.resume_path && current.resume_path !== path) {
       await deleteImage(supabase, current.resume_path).catch(() => {});
     }

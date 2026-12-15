@@ -14,7 +14,7 @@ export type EducationEntry = {
   images: EducationImage[];
 };
 
-/** `level` is a 1-5 proficiency rating, shown as filled dots next to the skill name. */
+/** `level` is a 1-5 rating, shown as filled dots next to the skill name. */
 export type SkillItem = {
   name: string;
   level: number;
@@ -37,7 +37,7 @@ export type Profile = {
   skills: SkillCategory[];
   statCgpa: number | null;
   statHackathons: number | null;
-  // Short "open to work" line shown near Contact, e.g. "Open to full-time roles from Aug 2026". Blank hides it.
+  // Short "open to work" line shown near Contact. Blank hides it.
   availability: string | null;
   contact: {
     email: string;
@@ -76,7 +76,7 @@ export type Project = {
   image: string;
   /** Extra screenshots shown in the preview modal. Falls back to `image` if omitted. */
   screenshots?: string[];
-  /** Optional demo video (mp4 or YouTube/embeds URL) shown in the preview modal. */
+  /** mp4 or YouTube/embed URL, shown in the preview modal. */
   demoVideoUrl?: string;
   links: ProjectLink[];
   featured?: boolean;
@@ -135,7 +135,6 @@ export type Testimonial = {
 
 export type MeetingRequestStatus = "pending" | "replied";
 
-// A "Request a meeting" form submission.
 export type MeetingRequest = {
   id: string;
   name: string;
@@ -152,7 +151,7 @@ export type MeetingRequest = {
 
 export type FypImage = { id: string; src: string };
 
-// Singleton -- there's only ever one FYP. Fields stay null until filled in via /admin/fyp.
+// There's only ever one FYP. Fields stay null until filled in via /admin/fyp.
 export type Fyp = {
   title: string | null;
   description: string | null;
@@ -164,7 +163,6 @@ export type Fyp = {
   images: FypImage[];
 };
 
-// A visitor's thumbs up/down on a chatbot answer, shown in /admin/chatbot.
 export type ChatFeedback = {
   id: string;
   question: string;
@@ -174,7 +172,6 @@ export type ChatFeedback = {
   createdAt: string;
 };
 
-// A chatbot question logged for review in /admin/chatbot.
 export type ChatLog = {
   id: string;
   question: string;

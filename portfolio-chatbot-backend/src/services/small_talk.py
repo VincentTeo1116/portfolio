@@ -1,8 +1,4 @@
-"""Greetings and thanks get a fixed reply instead of a search and a model call.
-
-They have nothing to look up, so showing sources or an "Inspect answer" panel for them is noise, and answering them from a template saves model quota.
-Only whole, short messages match: "hi" does, "hi, what did you build at FootfallCam?" goes through the normal pipeline.
-"""
+"""Greetings and thanks get a fixed reply with no search or model call. Only whole, short messages match."""
 import re
 
 _NAME = r"(?:\s+(?:there|vincent|bot|assistant|everyone|all))?"

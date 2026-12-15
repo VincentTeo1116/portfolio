@@ -1,8 +1,4 @@
-"""Tests for the parts of the daily forecast that decide what is safe to publish: the recent-miss nudge, the track record,
-model loading and the final check. They use small made-up data and run in a second.
-
-Usage : python -m unittest discover -s tests        (from the rapidkl-forecast folder)
-"""
+"""Tests for what decides if a forecast is safe to publish. Usage: python -m unittest discover -s tests (from rapidkl-forecast)"""
 import sys
 import tempfile
 import unittest
@@ -64,7 +60,7 @@ class RecentMiss(unittest.TestCase):
         self.assertFalse(f.recent_miss(track, "2026-11-21", CONFIG)["applied"])
 
     def test_learns_from_the_raw_forecast_not_the_published_one(self):
-        # Published forecasts were already nudged up by 5%; the miss must be measured against the model's own number or the nudge would feed on itself.
+        # Published forecasts were already nudged, so the miss must use the model's own number or the nudge feeds on itself.
         track = [entry(d, 105, 110, raw=100) for d in self.days]
         result = f.recent_miss(track, "2026-11-21", CONFIG)
         self.assertTrue(result["applied"])
@@ -106,9 +102,9 @@ class Tracking(unittest.TestCase):
         t = track[0]
         self.assertEqual((t["forecast"], t["rawForecast"], t["actual"]), (1000, 990, 1200))
         self.assertEqual(t["events"][0]["station"], "Venue (B)")
-        self.assertEqual((t["low"], t["high"]), (900, 1100))  # the range it was published with, so the site can say whether the real figure fell inside
+        self.assertEqual((t["low"], t["high"]), (900, 1100))  # the range it was published with
         self.assertEqual(t["events"][0]["extra"], 5950)
-        self.assertEqual(t["adjActual"], 1)  # the event is larger than this toy network, so the adjusted actual is floored at 1, never negative
+        self.assertEqual(t["adjActual"], 1)  # the event is bigger than this toy network, so the adjusted actual is floored at 1
 
     def test_a_day_is_scored_once(self):
         previous = self.previous()

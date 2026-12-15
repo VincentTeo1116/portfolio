@@ -8,7 +8,7 @@ import { requireAdmin } from "@/lib/auth";
 const MAX_QUESTION = 200;
 const MAX_ANSWER = 800;
 
-/** Adds an entry when the form has no id, otherwise saves the one it names. */
+/** No id in the form means add a new entry; otherwise save the one it names. */
 export async function saveFaq(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");

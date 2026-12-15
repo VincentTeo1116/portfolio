@@ -1,11 +1,4 @@
-"""Step 3: export what the portfolio's demo section shows.
-
-Writes two files into the website:
-  frontend/public/data/traffic-demo.json   October actual vs forecast, hour by hour, for a few sites (loaded on demand by the chart)
-  frontend/lib/traffic-metrics.json        the headline numbers (small, rendered with the page)
-
-Usage : python export_demo.py      (after train.py)
-"""
+"""Step 3: export the demo chart data and headline numbers into the website. Usage: python export_demo.py (after train.py)"""
 import json
 from pathlib import Path
 
@@ -28,8 +21,7 @@ def main() -> None:
     days = int(test["day_idx"].max()) - first_day + 1
     start = pd.Timestamp(metrics["data"]["testTargets"][0])
 
-    # Some days are missing for every site (faulty detectors), so the chart allows gaps: missing hours are exported as null.
-    # Pick from the sites with the most complete month, spread from quiet to busy rather than where the model looks best.
+    # Missing hours are exported as null. Sites are spread from quiet to busy, not picked where the model looks best.
     h1 = test[test["horizon"] == 1]
     coverage = h1.groupby("site_idx").size()
     best = coverage[coverage >= coverage.max() - 24].index
@@ -55,7 +47,7 @@ def main() -> None:
             "model": {str(h): series(by_h[h], "model") for h in HORIZONS},
         })
 
-    # Monday-to-Sunday windows inside the test month. The few days before the first Monday are left out: several are missing for every site.
+    # Monday-to-Sunday windows in the test month; days before the first Monday are skipped as several are missing.
     dates = pd.date_range(start, periods=days, freq="D")
     weeks = []
     first_monday = next(i for i, d in enumerate(dates) if d.dayofweek == 0)

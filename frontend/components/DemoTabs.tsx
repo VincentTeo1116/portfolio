@@ -2,7 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 
-/** Two-panel switcher for the model demos. Both panels stay mounted; the hidden one loads nothing until it is shown, because each chart waits to be on screen. */
+/** Both panels stay mounted; the hidden one loads nothing because each chart waits to be on screen. */
 export default function DemoTabs({ tabs }: { tabs: { label: string; content: ReactNode }[] }) {
   const [active, setActive] = useState(0);
   const id = useId();

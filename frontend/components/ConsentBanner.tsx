@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { analyticsConfigured, useConsent, writeConsent } from "@/lib/consent";
 
-/** Asks once, with equal weight on both answers, before Google Analytics is allowed to load. Shown only when analytics is configured. */
+/** Asks once before Google Analytics may load, both answers given equal weight. Only shown if analytics is set up. */
 export default function ConsentBanner() {
   const consent = useConsent();
   const pathname = usePathname();

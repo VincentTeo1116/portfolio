@@ -2,7 +2,6 @@
 
 import { analyticsConfigured, useConsent, writeConsent } from "@/lib/consent";
 
-/** Shows the current analytics choice on the privacy page and lets the visitor change it. */
 export default function ConsentPreferences() {
   const consent = useConsent();
   if (!analyticsConfigured()) return <p className="mt-3 text-sm text-text-secondary">Google Analytics is not enabled on this site right now.</p>;

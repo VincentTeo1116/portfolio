@@ -1,12 +1,5 @@
--- Replaces the one-line "AI RAG Chatbot" description of the YYC internship with short bullet points.
--- Source: the Week 1-8 Internship Logbook (14 Sept to 6 Nov 2026).
--- READ FIRST:
---   * These describe internal company tools. Check with your supervisor that the wording is fine to publish.
---   * Internal product names, colleagues' names and the chatbot's accuracy percentages are deliberately left out.
---   * The logbook starts on 14 Sept 2026, so the period becomes "Sep 2026 - Now". Remove statement 2 if "Aug 2026" is correct.
--- Run once in the Supabase SQL Editor. Safe to rerun: it only changes the row while it still holds the old one-line text
--- or the earlier, longer version of these bullets.
--- AFTER RUNNING: open /admin > Chatbot and press Sync. Each line below is one bullet on the site; edit them in /admin > Experience.
+-- Replaces the one-line YYC internship description with short bullets from the internship logbook. Safe to rerun.
+-- Check the wording with your supervisor first: internal names and accuracy figures are left out on purpose.
 
 begin;
 
@@ -19,7 +12,7 @@ Benchmarked eight OCR tools for PDF-to-Markdown conversion.$$
 where company like 'YYC Holdings%'
   and (btrim(detail, E' \r\n\t') = 'AI RAG Chatbot' or detail like 'Built a finance-claim automation app that reads uploaded invoices%');
 
--- 2. Start month, from the logbook.
+-- 2. Start month, from the logbook (14 Sept 2026). Remove this statement if "Aug 2026" is correct.
 update public.work_experience
 set period = 'Sep 2026 - Now'
 where company like 'YYC Holdings%' and period = 'Sep 2026 - Now';

@@ -1,4 +1,4 @@
-// Shared by the client (inline feedback) and the server action (the real check, since client-side validation can be bypassed). Only catches obviously fake input -- can't verify it's a real address.
+// Shared by the client (inline feedback) and the server action (the real check). Only catches obviously fake input.
 
 export type MeetingRequestInput = {
   name: string;
@@ -11,7 +11,7 @@ export type MeetingRequestInput = {
 
 export type MeetingRequestErrors = Partial<Record<keyof MeetingRequestInput, string>>;
 
-// The most common disposable email providers -- not exhaustive, but catches most throwaway addresses.
+// The most common disposable email providers. Not the full list, but it catches most throwaway addresses.
 const DISPOSABLE_EMAIL_DOMAINS = new Set([
   "mailinator.com",
   "10minutemail.com",
@@ -56,9 +56,9 @@ function normalizePhoneDigits(phone: string): string {
   return phone.replace(/\D/g, "");
 }
 
-// Flags all-same-digit or sequential numbers like "0123456789" -- the kind people mash in when faking it.
+// Catches repeated or sequential numbers like "0123456789" that people mash in when faking it.
 function isObviouslyFakePhone(digits: string): boolean {
-  if (/^(\d)\1+$/.test(digits)) return true; // all one repeated digit
+  if (/^(\d)\1+$/.test(digits)) return true;
   const ascendingWrap = "01234567890123456789";
   const descendingWrap = "09876543210987654321";
   return ascendingWrap.includes(digits) || descendingWrap.includes(digits);

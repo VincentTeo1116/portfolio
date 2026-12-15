@@ -1,6 +1,4 @@
-"""Facts given to the model with every question, whatever the search finds: who the owner is, their own Q&A, and every
-published project, newest first. Similarity search returns only a few entries, so on its own it cannot list, count, compare or
-tell which project is the latest. The ordering is done here in code, not by the model."""
+"""Facts sent with every question, since similarity search alone can't list, count, compare or find the latest project."""
 import logging
 import re
 from datetime import date
@@ -33,8 +31,7 @@ def _first_sentence(text: str, limit: int = 140) -> str:
 
 def _project_lines(projects: list[dict[str, Any]]) -> list[str]:
     visible = [p for p in projects if p.get("status") != "hidden"]
-    # Newest first by the month it was built; the day it was added to the site stands in when that is not filled in.
-    # The sort is stable, so ties keep the order used on the site.
+    # Newest first by build month, falling back to the date added. The sort is stable, so ties keep the site's order.
     visible.sort(key=lambda p: p.get("sort_order") or 0)
     visible.sort(key=lambda p: str(p.get("built_on") or p.get("created_at") or ""), reverse=True)
 
@@ -97,7 +94,7 @@ def render(
 
 
 def get_facts() -> str:
-    """The facts block, read from Supabase and kept for a few minutes. Empty if it cannot be read: the search still works."""
+    """The facts block, kept for a few minutes. Empty if Supabase can't be read; the search still works."""
     if "facts" in _cache:
         return _cache["facts"]
     try:

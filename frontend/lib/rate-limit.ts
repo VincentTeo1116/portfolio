@@ -1,4 +1,4 @@
-// Fixed-window counter kept in memory. On a serverless host each warm instance has its own counter, so this slows a script down rather than stopping a determined one; Turnstile (see lib/turnstile.ts) is the stronger control.
+// Kept in memory per warm instance, so it only slows a script down. Turnstile (lib/turnstile.ts) is the real guard.
 const buckets = new Map<string, { count: number; resetAt: number }>();
 const MAX_BUCKETS = 5000;
 

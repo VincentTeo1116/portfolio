@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-// Consistent eyebrow/title/description header for every admin page, with an optional action slot on the right (e.g. "+ Add new").
 export default function PageHeader({
   eyebrow,
   title,

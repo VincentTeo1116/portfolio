@@ -15,7 +15,7 @@ export type PreviewItem = {
   screenshots?: string[];
   demoVideoUrl?: string;
   links: { label: string; url: string }[];
-  // Link to a full write-up page, e.g. /projects/{slug}. Omit for things like research papers that have none.
+  // Link to the full write-up, e.g. /projects/{slug}. Omit for things like research papers that have none.
   caseStudyHref?: string;
   role?: string;
   impact?: string;
@@ -42,7 +42,7 @@ export default function ProjectModal({
 
   const primaryLink = project.links[0];
 
-  // Rendered into <body>: the page sections use content-visibility, which would otherwise trap a fixed overlay inside its own section.
+  // Rendered into <body>: content-visibility on page sections would trap a fixed overlay inside its section.
   return createPortal(
     <motion.div
       initial={{ opacity: 0 }}

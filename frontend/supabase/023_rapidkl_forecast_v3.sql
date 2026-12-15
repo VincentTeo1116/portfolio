@@ -1,8 +1,4 @@
--- Updates the Rapid KL forecast case study for the third round of work (23 Nov 2026): a public track record at 1, 7, 14 and 28 days ahead,
--- a next-day nudge from the last week's misses, safety checks before publishing, error ranges and a rolling backtest.
--- The model itself is unchanged, so every headline number stays as in 018. Run once in the Supabase SQL editor, then press "Sync chatbot"
--- in /admin/chatbot so the assistant answers from the new text. The "problem" and "contribution" text are left as they are.
--- Numbers: rapidkl-forecast/results/metrics.json (bootstrap95, recentMiss, byKind.*.last_year) and results/rolling.json.
+-- Updates the Rapid KL case study for the third round of work; the model and headline numbers stay as in 018.
 
 update public.projects
 set case_study = case_study || jsonb_build_object(

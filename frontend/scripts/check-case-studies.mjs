@@ -6,7 +6,7 @@ import ts from "typescript";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 
-// Load these dependency-free helpers in memory without producing build artifacts.
+// Loaded in memory so no build files are produced.
 function loadHelper(file) {
   const source = fs.readFileSync(path.join(scriptDirectory, "..", file), "utf8");
   const compiled = ts.transpileModule(source, {

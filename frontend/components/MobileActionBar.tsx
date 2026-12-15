@@ -7,7 +7,7 @@ import type { Profile } from "@/lib/types";
 
 const SHOW_AFTER_PX = 240;
 
-// Same idea as ContactNudge: never sit on top of another dialog or the chat panel, and step aside once the Contact section (which has these same actions) is on screen.
+// Like ContactNudge: never sit on another dialog or the chat panel, and step aside once Contact is on screen.
 function shouldHide() {
   const contact = document.getElementById("contact");
   const contactInView = contact ? contact.getBoundingClientRect().top < window.innerHeight * 0.85 : false;
@@ -36,17 +36,17 @@ function BarButton({ label, onClick, children, avatar = false }: { label: string
   );
 }
 
-/** Phone-only bar pinned to the bottom with the three actions a visitor most wants: resume, get in touch, ask the chatbot. */
+/** Phone-only bottom bar with the three actions visitors want most: resume, get in touch, ask the chatbot. */
 export default function MobileActionBar({ profile }: { profile: Profile }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     let interval: number | undefined;
     const update = () => setVisible(window.scrollY > SHOW_AFTER_PX && !shouldHide());
-    // The bar never shows at the top of the page, so nothing is measured until the visitor scrolls. Reading the scroll position while the page is still starting up makes the browser lay everything out early, which delayed the first tap on slow phones.
+    // Nothing is measured until the first scroll: reading scroll position during start-up forces an early layout.
     const onScroll = () => {
       update();
-      // Other layers (a dialog, the chat) open and close without a scroll, so keep checking once the bar can be on screen.
+      // Dialogs and the chat open and close without a scroll, so keep checking once the bar can be on screen.
       if (interval === undefined) interval = window.setInterval(update, 500);
     };
     window.addEventListener("scroll", onScroll, { passive: true });

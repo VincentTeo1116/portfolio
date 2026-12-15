@@ -22,7 +22,7 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: npx tsc --noEmit
       - run: npm test
-      # The committed widget copy is third-party-style vanilla JS, so only the app code is linted here.
+      # The committed widget copy is plain vanilla JS, so only the app code is linted.
       - run: npx eslint app components lib proxy.ts
 
   backend:
@@ -66,8 +66,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Tests
         run: python -m unittest discover -s tests
-      # Offline: the committed data and the committed models must still produce a valid forecast together. This fails when the
-      # design in model.py changes but results/model_production*.json are not retrained, which would otherwise only show up at 23:30.
+      # Catches a model.py design change without retrained results/model_production*.json before the nightly run does.
       - name: Forecast from the committed data and models
         run: python forecast.py --previous none.json --out "$RUNNER_TEMP/forecast.json" --max-age-days 100000
 

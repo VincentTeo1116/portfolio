@@ -11,7 +11,7 @@ const labelClass = "text-sm text-text-secondary";
 
 const EMPTY: TestimonialInput = { authorName: "", authorRole: "", quote: "" };
 
-// Shared by the on-site modal and the shareable /testimonial invite page, so both go through the same validation, honeypot and pending-until-approved flow.
+// Shared by the modal and the /testimonial invite page, so both get the same validation, honeypot and approval flow.
 export default function TestimonialSubmitForm({
   done,
 }: {
@@ -61,7 +61,7 @@ export default function TestimonialSubmitForm({
         words — it&apos;s reviewed before it goes live.
       </p>
 
-      {/* Honeypot -- real visitors never see or fill this; a non-empty value marks the submission as a bot. */}
+      {/* Honeypot: real visitors never see or fill this, so a non-empty value marks a bot. */}
       <label className="hp-field" aria-hidden="true">
         Leave this empty
         <input type="text" name="website" tabIndex={-1} autoComplete="off" />

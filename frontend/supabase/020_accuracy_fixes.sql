@@ -1,7 +1,4 @@
--- Makes the facts on the site agree with each other. Run once in the Supabase SQL Editor, after the earlier numbered migrations.
--- Safe to rerun: every statement only changes a row that still holds the old text.
--- AFTER RUNNING: open /admin > Chatbot and press Sync, so the assistant answers from the corrected text.
--- Everything here is editable afterwards in /admin (Profile, Education, Projects).
+-- Makes the facts on the site agree with each other. Safe to rerun; press Sync in /admin > Chatbot afterwards.
 
 begin;
 
@@ -14,7 +11,7 @@ update public.education
 set period = 'Nov 2025 – Dec 2027 (expected)'
 where period = 'Nov 2025 – Present' and degree like 'Bachelor%';
 
--- 2. Graduation date, shown as the green line in the hero and in Contact. Left alone if one is already set.
+-- 2. Graduation date, left alone if one is already set.
 update public.profile
 set availability = 'Expected graduation: Dec 2027', updated_at = now()
 where id = 1 and coalesce(availability, '') = '';
@@ -24,7 +21,7 @@ update public.profile
 set about = replace(about, 'shipped four hackathon projects in under a year', 'taken part in eight hackathons'), updated_at = now()
 where id = 1 and about like '%shipped four hackathon projects in under a year%';
 
--- 4. Chatbot case study: it described a 20-question test with "no published results", while the AI lab page publishes a 107-question run.
+-- 4. Chatbot case study said "no published results", but the AI lab page publishes a 107-question run.
 update public.projects
 set case_study = case_study || jsonb_build_object(
   'validation', $$A fixed set of 107 hand-written questions is run against the live knowledge index before retrieval or prompt changes: 81 the portfolio can answer and 26 it should decline (missing facts, off-topic requests and misuse attempts).

@@ -1,12 +1,5 @@
--- Lets the admin hide a project without deleting it or touching its position. Run once in the Supabase SQL editor.
---
--- status = 'published' : shown on the site, in the sitemap, and to the chatbot (the default, so every existing project stays live).
--- status = 'hidden'    : not shown anywhere public. sort_order is left alone, so the remaining projects simply close up in the same
---                        order, and publishing the project again puts it straight back where it was.
---
--- The public read policy is changed too, so a hidden project is not readable with the public database key either (not just left
--- out of the pages). The admin policy ("admin write", for all, authenticated) already lets the admin see and edit every row.
--- The website code works before and after this is run: until the column exists, every project is treated as published.
+-- Lets the admin hide a project without deleting it; sort_order is untouched, so it comes back in the same place.
+-- The read policy changes too, so the public key can't read a hidden project at all.
 
 alter table public.projects
   add column if not exists status text not null default 'published' check (status in ('published', 'hidden'));

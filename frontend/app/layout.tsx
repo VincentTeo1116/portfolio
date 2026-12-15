@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description: SITE_DESCRIPTION,
     alternates: { canonical: "/" },
-    // Search Console "HTML tag" verification token (the content="..." value); omitted when unset.
+    // The Search Console "HTML tag" token; left out when unset.
     verification: process.env.NEXT_PUBLIC_GSC_VERIFICATION
       ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION }
       : undefined,
@@ -65,13 +65,13 @@ const THEME_INIT_SCRIPT = `
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const profile = await getProfile();
 
-  // Person structured data -- lets Google build a richer result (and potential knowledge panel) when someone searches the name, instead of just a plain blue link.
+  // Person structured data, so Google can show a richer result when someone searches the name.
   const personId = `${SITE_URL}/#person`;
   const personJsonLd = {
     "@type": "Person",
     "@id": personId,
     name: profile.name,
-    // A job title, not the hero tagline: search engines show this field next to the name.
+    // A job title, not the hero tagline: search engines show this next to the name.
     jobTitle: "AI/ML Developer",
     url: SITE_URL,
     mainEntityOfPage: SITE_URL,
@@ -100,7 +100,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-        {/* Entrance animations start hidden and are revealed by JavaScript. Without it (script blocked, or a failed download) this shows everything instead of leaving blank sections. */}
+        {/* Entrance animations start hidden until JavaScript reveals them; this shows everything if the script never runs. */}
         <noscript>
           <style>{`[style*="opacity:0"],[style*="opacity: 0"]{opacity:1!important;transform:none!important}[class*="enter-"]{animation:none!important;opacity:1!important;transform:none!important}`}</style>
         </noscript>

@@ -1,13 +1,4 @@
-"""One-time tickets that let a visitor rate an answer this server actually gave.
-
-Every real answer comes with a random ticket. The server remembers, for a day, which question and answer the ticket belongs to.
-A thumbs up or down must present the ticket: the stored copy of the question and answer is what gets saved, never text sent by
-the caller, and a ticket works once. So the feedback table can only grow by one row per answer served, and nobody can post
-made-up answers into it.
-
-Kept in memory: tickets are lost on a restart, and then that feedback is simply not recorded. Nothing here may break an answer,
-so issuing never raises.
-"""
+"""One-time tickets so a visitor can only rate an answer this server gave. Kept in memory, so a restart loses them."""
 import logging
 import secrets
 import threading
@@ -25,7 +16,7 @@ _pending: TTLCache = TTLCache(maxsize=MAX_TICKETS, ttl=TICKET_TTL)
 
 
 def issue(question: str, answer: str, matched: bool) -> str | None:
-    """A ticket for this answer, or None if one could not be made (the answer is still sent, just without a rating option)."""
+    """A ticket for this answer, or None if one couldn't be made (the answer still goes out, just without a rating option)."""
     try:
         token = secrets.token_urlsafe(24)
         with _lock:
@@ -37,7 +28,7 @@ def issue(question: str, answer: str, matched: bool) -> str | None:
 
 
 def redeem(token: object) -> dict | None:
-    """The stored question and answer for a ticket, exactly once. None for a missing, unknown, expired or already used ticket."""
+    """The stored question and answer for a ticket, exactly once. None if it's missing, unknown, expired or already used."""
     if not isinstance(token, str) or not token or len(token) > MAX_TOKEN_LENGTH:
         return None
     try:

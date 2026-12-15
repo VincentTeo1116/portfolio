@@ -11,7 +11,7 @@ export async function logout() {
   redirect("/admin/login");
 }
 
-/** Rebuilds every public page from the database on its next visit. Saving in /admin already does this for the page it changes; this is for edits made outside it, such as a SQL migration, which would otherwise show up to an hour late. */
+/** For edits made outside /admin (like a SQL migration), which would otherwise show up to an hour late. */
 export async function refreshSite() {
   try {
     await requireAdmin();

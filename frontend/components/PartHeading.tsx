@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** A numbered sub-heading for a part inside a section, so two related blocks can share one section and still read as separate. */
+/** Numbered sub-heading so two related blocks can share one section and still read as separate. */
 export default function PartHeading({ number, title, children }: { number: string; title: string; children?: ReactNode }) {
   return (
     <div>

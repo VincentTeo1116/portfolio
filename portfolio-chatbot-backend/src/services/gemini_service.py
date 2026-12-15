@@ -1,6 +1,4 @@
-"""Gemini handles embeddings only -- see groq_service.py for answer generation (Groq's free tier is
-more generous, but it has no embeddings endpoint). Uses the newer google-genai SDK, not the EOL'd
-google-generativeai package."""
+"""Gemini does embeddings only (Groq has no embeddings endpoint). Uses the newer google-genai SDK."""
 import logging
 
 from google import genai
@@ -14,7 +12,7 @@ _client = genai.Client(api_key=Config.GEMINI_API_KEY)
 
 
 def embed_text(text: str, task_type: str = "retrieval_document") -> list[float]:
-    """Embeds a string, truncated to PINECONE_DIMENSION so it matches the index regardless of model size."""
+    """Embeds a string, truncated to PINECONE_DIMENSION so it always matches the index."""
     result = _client.models.embed_content(
         model=Config.GEMINI_EMBEDDING_MODEL,
         contents=text,

@@ -1,12 +1,9 @@
--- Backs the SecInsight AI award with APU's own news article, and uses the article's official wording.
--- Source: https://www.apu.edu.my/news/apu-students-excel-maybank-hackathon-2025 (published 22 Jan 2026).
--- It lists Team McShield / Maybank2Everyone (Cho Kar Hin, Vincent Teo Kai Qi) as 2nd Runner-Up among 12 finalist teams.
--- Run once in the Supabase SQL Editor, after 020. Safe to rerun: each statement only changes a row that still holds the old value.
--- AFTER RUNNING: open /admin > Chatbot and press Sync.
+-- Backs the SecInsight AI award with APU's news article and its official wording. Safe to rerun; Sync the chatbot after.
+-- Source: https://www.apu.edu.my/news/apu-students-excel-maybank-hackathon-2025
 
 begin;
 
--- 1. Hackathon photos can carry an optional source link (editable in /admin > Hackathons).
+-- 1. Hackathon photos can carry an optional source link.
 alter table public.hackathon_photos add column if not exists link_url text;
 
 update public.hackathon_photos
@@ -26,7 +23,7 @@ set links = coalesce(links, '[]'::jsonb) || jsonb_build_array(jsonb_build_object
 where slug = 'secinsight-ai'
   and not coalesce(links, '[]'::jsonb) @> '[{"label": "APU news coverage"}]'::jsonb;
 
--- 3. Official wording for the result, with the team name the article uses so a reader can match the two.
+-- 3. Official wording for the result, with the team name the article uses.
 update public.projects
 set award = '2nd Runner-Up — Maybank Hackathon 2025 (GTD x APU)', updated_at = now()
 where slug = 'secinsight-ai' and award = '3rd Place — GTD x APU Hackathon';

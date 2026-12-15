@@ -16,7 +16,7 @@ const SECTIONS = [
   { id: "contact", label: "Contact" },
 ];
 
-// cmdk's default matching is loose: any item whose text contains the typed letters in order counts, so "resume" used to list three projects above "View resume". Here every typed word must appear inside a word of the item; words that start with it rank higher, and a match on the item's name ranks first.
+// cmdk's default match is too loose: every typed word must sit inside a word of the item, name matches first.
 function paletteFilter(value: string, search: string, keywords?: string[]): number {
   const words = `${value} ${(keywords ?? []).join(" ")}`.toLowerCase().split(/[^a-z0-9+#.]+/).filter(Boolean);
   const terms = search.toLowerCase().split(/\s+/).filter(Boolean);
@@ -42,7 +42,7 @@ export default function CommandPaletteDialog({
 }) {
   const close = () => onOpenChange(false);
 
-  // Updates the URL fragment and scrolls there, same net effect as `location.hash = id` without assigning to `window.location` directly (the site's `scroll-smooth` class on <html> already makes this animate the same way the native hash-jump would).
+  // Same effect as setting location.hash, without assigning to window.location directly.
   const navigateToHash = (id: string) => {
     window.history.pushState(null, "", `#${id}`);
     // A project card hidden by "Show all projects" has to be revealed before it can be scrolled to.

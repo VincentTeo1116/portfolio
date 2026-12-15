@@ -18,14 +18,14 @@ function originOf(value: string | undefined): string | null {
   }
 }
 
-// The only Supabase project and chatbot backend this site talks to; everything else is blocked by the policy below.
+// The only Supabase project and chatbot backend this site may talk to; the policy below blocks the rest.
 const supabaseHost = hostOf(process.env.NEXT_PUBLIC_SUPABASE_URL);
 const chatbotOrigin = originOf(process.env.NEXT_PUBLIC_CHATBOT_API_URL);
 if (!supabaseHost) console.warn("[next.config] NEXT_PUBLIC_SUPABASE_URL is not set: remote images and the CSP will not allow Supabase.");
 
 const supabaseOrigin = supabaseHost ? `https://${supabaseHost}` : "";
 
-// Scripts stay 'unsafe-inline' because Next.js and the theme bootstrap inject inline scripts and a per-request nonce would make every page dynamic (no prerender/ISR). The policy still blocks other origins, framing, plugins and base-tag tricks.
+// Scripts stay 'unsafe-inline': Next.js injects inline scripts, and a per-request nonce would make every page dynamic.
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://va.vercel-scripts.com https://challenges.cloudflare.com`,
@@ -38,7 +38,7 @@ const csp = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  // Production can never be framed. In development the page may frame itself, which is how responsive layouts are tested at phone width.
+  // Production can never be framed. Dev may frame itself, which is how layouts get tested at phone width.
   `frame-ancestors ${isDev ? "'self'" : "'none'"}`,
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
@@ -52,7 +52,7 @@ const securityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
-// The resume viewer shows /resume.pdf inside a frame on this same site. With the site-wide "never framed" rule the browser blocks that and the viewer stays blank, so this one file may be framed by this site only.
+// The resume viewer frames /resume.pdf, so this one file may be framed by this site only.
 const resumeFrameHeaders = [
   { key: "Content-Security-Policy", value: csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'") },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -60,7 +60,7 @@ const resumeFrameHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Old addresses of renamed projects, so links and search results that still point at them keep working.
+  // Old addresses of renamed projects, so old links and search results keep working.
   async redirects() {
     return [{ source: "/projects/vinexpenses", destination: "/projects/manaduit", permanent: true }];
   },
@@ -79,7 +79,7 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    // Exact project host only: a wildcard would let any Supabase project's files be fetched and resized through this site.
+    // Exact host only: a wildcard would let any Supabase project's files be fetched and resized through this site.
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
       : [],

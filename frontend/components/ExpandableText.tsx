@@ -4,7 +4,7 @@ import { useState } from "react";
 
 const CLAMP_FROM = 260;
 
-/** Clamps long text to a few lines on small screens with a Read more toggle; always full from `lg` up. */
+/** Clamps long text on small screens with a Read more toggle; always full from `lg` up. */
 export default function ExpandableText({ text, className = "" }: { text: string; className?: string }) {
   const [open, setOpen] = useState(false);
   const clampable = text.length > CLAMP_FROM;

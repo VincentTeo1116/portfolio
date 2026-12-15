@@ -5,7 +5,7 @@ import { latestArticles } from "@/lib/writing";
 
 const formatDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-/** The three newest articles as compact rows. Kept short on purpose: titles only on phones, with the one-line summary from tablet width up. */
+/** Kept short on purpose: titles only on phones, with the one-line summary from tablet width up. */
 export default function LatestWriting() {
   const latest = latestArticles(3);
   if (!latest.length) return null;

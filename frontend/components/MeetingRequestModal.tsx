@@ -18,7 +18,7 @@ export default function MeetingRequestModal({
   initialValues,
 }: {
   onClose: () => void;
-  // Lets the chat widget pre-fill this from what the visitor already told it -- the visitor still has to review and hit "Send request" themselves, nothing here auto-submits.
+  // The chat widget can pre-fill this, but nothing auto-submits: the visitor still reviews and sends it themselves.
   initialValues?: Partial<MeetingRequestInput>;
 }) {
   const [state, action, pending] = useActionState<MeetingRequestState, FormData>(submitMeetingRequest, undefined);
@@ -113,7 +113,7 @@ export default function MeetingRequestModal({
                 Tell me a bit about yourself and I&apos;ll follow up by email to set up a time.
               </p>
 
-              {/* Honeypot -- real visitors never see or fill this; a non-empty value marks the submission as a bot. */}
+              {/* Honeypot: real visitors never see or fill this, so a non-empty value marks a bot. */}
               <label className="hp-field" aria-hidden="true">
                 Leave this empty
                 <input type="text" name="website" tabIndex={-1} autoComplete="off" />

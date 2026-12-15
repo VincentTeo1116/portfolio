@@ -28,7 +28,6 @@ export default function About({ profile, research }: { profile: Profile; researc
         </Reveal>
 
         <div className="mt-16 grid gap-16 lg:grid-cols-2">
-          {/* Education timeline */}
           <Reveal delay={100} direction="left">
             <h3 className="text-lg font-semibold text-foreground mb-6">Education</h3>
             <Timeline className="space-y-8">
@@ -58,7 +57,6 @@ export default function About({ profile, research }: { profile: Profile; researc
             </Timeline>
           </Reveal>
 
-          {/* Skills */}
           <Reveal delay={200} direction="right">
             <h3 className="text-lg font-semibold text-foreground mb-6">Skills</h3>
             <div className="space-y-6">

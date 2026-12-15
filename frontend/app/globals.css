@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Honeypot field for the public forms -- off-screen rather than display:none, since some bots skip hidden inputs but still blindly fill anything visually absent. */
+/* Honeypot sits off-screen, not display:none, because some bots skip hidden inputs. */
 .hp-field {
   position: absolute;
   left: -9999px;
@@ -18,12 +18,11 @@
   --surface-hover: #f1f5f9;
   --border-color: #e2e8f0;
   --text-secondary: #334155;
-  /* Muted/subtle sit at >=4.7:1 on every background they appear on (WCAG AA needs 4.5:1). */
+  /* Muted and subtle text keep at least 4.7:1 contrast on every background they sit on (WCAG AA needs 4.5:1). */
   --text-muted: #526077;
   --text-subtle: #5f6e85;
   --overlay: rgba(15, 23, 42, 0.5);
   --blob-opacity: 0.18;
-  /* Selected text, the keyboard focus ring and form accents follow the theme instead of the browser's defaults. */
   --selection-bg: #c7d2fe;
   --selection-fg: #1e1b4b;
   --focus-ring: #4f46e5;
@@ -99,11 +98,11 @@ body::before {
 ::selection {
   background: var(--selection-bg);
   color: var(--selection-fg);
-  /* Gradient headings are painted through a transparent text fill, which would leave selected words invisible. */
+  /* Gradient headings use a transparent text fill, which would leave selected words invisible. */
   -webkit-text-fill-color: var(--selection-fg);
 }
 
-/* In a layer and with no specificity, so any component that styles its own focus state still wins. */
+/* In a layer with zero specificity, so a component that styles its own focus state still wins. */
 @layer base {
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--focus-ring);
@@ -241,7 +240,6 @@ body::before {
   }
 }
 
-/* Admin kit -- same indigo/fuchsia brand as the public site, just packaged as reusable classes. */
 .admin-card {
   position: relative;
   overflow: hidden;
@@ -373,7 +371,7 @@ body::before {
   font-weight: 600;
 }
 
-/* Hero + nav entrance. Pure CSS on purpose: JS-driven "start hidden" animations keep the hero invisible until the bundle downloads and hydrates, which delayed first and largest paint. */
+/* Pure CSS on purpose: JS "start hidden" animations kept the hero invisible until hydration and delayed first paint. */
 @keyframes enter-rise {
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: none; }
@@ -412,14 +410,14 @@ body::before {
   }
 }
 
-/* On phones the bottom action bar has a Chat button, so the floating launcher would only sit on top of it. */
+/* Phones already have a Chat button in the bottom action bar, so the floating launcher would just cover it. */
 @media (max-width: 639px) {
   .pcw-launcher {
     display: none !important;
   }
 }
 
-/* Set by ThemeToggle for a moment while the theme flips so colour transitions don't all run at once. */
+/* ThemeToggle sets this briefly while the theme flips, so colour transitions don't all run at once. */
 .theme-switching,
 .theme-switching *,
 .theme-switching *::before,
@@ -427,7 +425,7 @@ body::before {
   transition: none !important;
 }
 
-/* Soft background glows drawn as radial gradients. They replace blurred discs: a 100-120px blur filter is re-rasterised on every theme change and animation frame, which stalled the page for seconds on modest laptops. */
+/* Radial gradients, not blurred discs: big blur filters re-rasterise on every theme change and stalled modest laptops. */
 .glow {
   border-radius: 9999px;
 }
@@ -438,9 +436,7 @@ body::before {
   background: radial-gradient(closest-side, #d946ef, transparent);
 }
 
-/* A static engineering grid gives the hero structure without an animated canvas. */
-
-/* One arrow vocabulary across public links; movement is triggered by intent. */
+/* One shared arrow for all public links. */
 .animated-arrow {
   display: inline-flex;
   width: 1.15em;
@@ -517,13 +513,13 @@ button:focus-visible .animated-arrow--down svg { transform: translateY(4px); }
   .flow-arrow__signal { animation: none; opacity: 0; }
 }
 
-/* Sections that are off screen skip layout and paint until they come near the viewport. A theme switch then repaints only what is visible instead of the whole (very tall) page at once, which is what left stale pieces on slower laptops. The first section (hero) is excluded so the first paint is unaffected. */
+/* Off-screen sections skip layout and paint, so a theme switch only repaints what's visible. The hero is excluded. */
 main > section:not(:first-child) {
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
 }
 
-/* Theme ripple (see ThemeToggle): the old page stays still underneath while the new one is revealed by a clip-path circle, so the default cross-fade is switched off. Scoped to .theme-ripple so other view transitions keep their defaults. */
+/* Theme ripple (see ThemeToggle): the new page is revealed by a clip-path circle, so the default cross-fade is off. */
 .theme-ripple::view-transition-old(root),
 .theme-ripple::view-transition-new(root) {
   animation: none;
@@ -536,7 +532,7 @@ main > section:not(:first-child) {
   z-index: 2;
 }
 
-/* Project card image -> case study header (see Projects.tsx and app/projects/[slug]/page.tsx). */
+/* Project card image morphs into the case study header (see Projects.tsx and app/projects/[slug]/page.tsx). */
 ::view-transition-group(.morph) {
   animation-duration: 380ms;
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -549,7 +545,7 @@ main > section:not(:first-child) {
   }
 }
 
-/* Chart series colours (TrafficForecastChart). Each theme has its own step, checked for colour-blind separation and 3:1 contrast against that theme's card surface. The baseline is a neutral grey on purpose: it is context, not a headline series. */
+/* Chart colours for TrafficForecastChart, checked per theme for colour-blind separation and 3:1 contrast on the card. */
 :root {
   --viz-actual: #2a78d6;
   --viz-model: #eb6834;

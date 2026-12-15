@@ -1,8 +1,4 @@
--- The GitHub repository was renamed from "PersonalChatbot" to "portfolio" (https://github.com/VincentTeo1116/portfolio).
--- This points the "Code" links of the two forecasting projects at the new address. GitHub still redirects the old one,
--- but only until another repository takes the old name, so the stored links are updated rather than left to the redirect.
--- Run once in the Supabase SQL Editor. Safe to rerun: it only changes rows that still hold the old address.
--- AFTER RUNNING: press "Refresh site" on the /admin dashboard, then Sync in /admin > Chatbot.
+-- Repo renamed from "PersonalChatbot" to "portfolio": updates stored links, since GitHub's redirect may not last.
 
 begin;
 

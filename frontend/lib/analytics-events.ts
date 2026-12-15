@@ -1,6 +1,6 @@
 export type PortfolioEvent = "github_click" | "email_click" | "linkedin_click" | "contact_click" | "resume_open" | "meeting_request_open" | "generate_lead";
 
-/** Classify the action only; never return email addresses, query strings, or form content. */
+/** Returns the kind of action only, never email addresses, query strings or form content. */
 export function classifyLink(href: string, baseUrl: string): PortfolioEvent | null {
   try {
     const url = new URL(href, baseUrl);

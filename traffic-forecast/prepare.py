@@ -1,13 +1,4 @@
-"""Step 1: condense the raw SCATS files into one row per site and day.
-
-Input : monthly ZIPs from https://opendata.transport.vic.gov.au/dataset/traffic-signal-volume-data
-        (Department of Transport and Planning, Victoria; CC BY 4.0). Each daily CSV has one row per
-        site, detector and day with 96 fifteen-minute counts (V00 = 00:00-00:15). -1 marks a missing count.
-Output: site_days.parquet with, per site and day, the 96 counts summed over that site's detectors,
-        plus how many detector rows were complete, so unreliable days can be filtered out later.
-
-Usage : python prepare.py C:/data/scats
-"""
+"""Step 1: condense the raw SCATS zips (Victoria DTP, CC BY 4.0) into one row per site and day. Usage: python prepare.py C:/data/scats"""
 import sys
 import zipfile
 from pathlib import Path

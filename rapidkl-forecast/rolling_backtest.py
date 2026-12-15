@@ -1,11 +1,4 @@
-"""Rolling-origin backtest: how stable is the error when the model is trained only on the days before each of several cut-off dates?
-
-One test year gives one number. This trains the model (same design, same number of trees as results/metrics.json) on the days before
-each cut-off and scores the following three months, so the spread across folds shows how much the headline figure depends on which
-months happened to be in the test year. Every fold uses only earlier data, never a random split.
-
-Usage : python rolling_backtest.py        (about 3 minutes per fold; writes results/rolling.json)
-"""
+"""Rolling-origin backtest: retrains before several cut-off dates to see how stable the error is. Usage: python rolling_backtest.py"""
 import json
 
 import numpy as np

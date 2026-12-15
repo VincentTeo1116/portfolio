@@ -1,4 +1,4 @@
-// Links come from database rows the admin edits. Only web links, mail links and paths on this site (like "/resume.pdf") are ever rendered, so a stored "javascript:" or "data:" URL can't become a clickable script.
+// Admin-edited links: only web, mail and on-site paths are rendered, so a stored "javascript:" URL can't run.
 export function safeUrl(value: unknown): string {
   if (typeof value !== "string") return "";
   const url = value.trim();

@@ -14,7 +14,7 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Defense-in-depth alongside proxy.ts, which already redirects unauthenticated requests to /admin/login before this layout ever renders.
+  // Second check on top of proxy.ts, which already redirects signed-out requests to /admin/login.
   if (!user || !isAllowedAdmin(user)) redirect("/admin/login");
 
   return (

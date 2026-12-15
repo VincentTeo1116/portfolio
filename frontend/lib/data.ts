@@ -4,7 +4,7 @@ import { normalizeProjectStatus, publishedOnly } from "@/lib/project-status";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/public";
 import { safeLinks, safeUrl } from "@/lib/safe-url";
-// chat_logs and meeting_requests deliberately have NO public-read RLS policy (they hold visitor questions and contact details) -- only an authenticated admin session can read them back, so their getters below use this client instead of the public one above.
+// chat_logs and meeting_requests have no public-read RLS policy, so their getters need this admin client.
 import { createClient as createAdminClient } from "@/lib/supabase/server";
 import type {
   ChatFeedback,
@@ -29,7 +29,7 @@ function publicUrl(supabase: SupabaseClient, path: string | null | undefined, fa
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
-// items are either plain strings (old skill rows) or {name, level} objects (new) -- normalizeSkillItem reconciles both.
+// Old skill rows are plain strings, new ones are {name, level} objects.
 type RawSkillItem = string | { name: string; level?: number };
 type SkillsJson = { category: string; sort_order?: number; items: RawSkillItem[] }[];
 const DEFAULT_SKILL_LEVEL = 4; // shown for legacy plain-string skills with no saved level
@@ -73,7 +73,7 @@ export const getProfile = cache(async (): Promise<Profile> => {
       email: profileRow.contact_email,
       github: safeUrl(profileRow.contact_github),
       linkedin: safeUrl(profileRow.contact_linkedin),
-      // An uploaded resume (resume_path, via Storage) takes priority over a manually typed external URL, so re-uploading a new PDF from /admin always wins.
+      // An uploaded resume beats a typed external URL, so a new PDF from /admin always wins.
       resumeUrl: publicUrl(supabase, profileRow.resume_path, safeUrl(profileRow.contact_resume_url)),
     },
   };
@@ -139,15 +139,13 @@ export const getEducation = cache(async (): Promise<EducationEntry[]> => {
 });
 
 async function loadProjects(includeHidden: boolean): Promise<Project[]> {
-  // Hidden projects are readable only with an admin session (RLS, see 024_project_status.sql), so the admin view uses that client and the public view
-  // uses the anonymous one, which cannot see them even if this code were wrong.
+  // RLS only shows hidden projects to an admin session (see 024_project_status.sql), so pick the client by view.
   const supabase = includeHidden ? await createAdminClient() : createClient();
   const query = () => supabase.from("projects").select("*, project_images(*)").order("sort_order");
   let result = includeHidden ? await query() : await query().eq("status", "published");
-  // Before migration 024 there is no status column and the filtered query fails: every project is then public, as it always was.
+  // Before migration 024 there's no status column and the filtered query fails, so fall back to every project.
   if (result.error && !includeHidden) result = await query();
-  // Hidden projects keep their sort_order and are simply left out here, so the next one moves up without anything being re-sorted.
-  // The filter is repeated in code so the public list is right even when the database filter was skipped by the fallback above.
+  // Filtered again in code, so the public list stays right when the fallback above skipped the database filter.
   const rows = includeHidden ? (result.data ?? []) : publishedOnly(result.data ?? []);
 
   return rows.map((row) => {
@@ -181,7 +179,7 @@ async function loadProjects(includeHidden: boolean): Promise<Project[]> {
   });
 }
 
-/** Published projects only, in sort order: what every public page, the sitemap and the search palette use. */
+/** Published projects only: what every public page, the sitemap and the search palette use. */
 export const getProjects = cache(() => loadProjects(false));
 
 /** Every project including hidden ones. Admin screens only. */
@@ -246,7 +244,6 @@ export const getWorkExperience = cache(async (): Promise<WorkExperience[]> => {
   }));
 });
 
-// "Request a meeting" submissions.
 export const getMeetingRequests = cache(async (): Promise<MeetingRequest[]> => {
   const supabase = await createAdminClient();
   const { data, error } = await supabase
@@ -271,7 +268,6 @@ export const getMeetingRequests = cache(async (): Promise<MeetingRequest[]> => {
   }));
 });
 
-// Recent chatbot questions.
 export const getChatLogs = cache(async (limit = 50, filter?: "unmatched"): Promise<ChatLog[]> => {
   const supabase = await createAdminClient();
   let query = supabase.from("chat_logs").select("*").order("created_at", { ascending: false }).limit(limit);
@@ -292,7 +288,7 @@ export const getChatLogs = cache(async (limit = 50, filter?: "unmatched"): Promi
   }));
 });
 
-// Cheap counts for the "All / Unanswered" tabs in /admin/chatbot -- avoids fetching full rows just to count them.
+// Counts only, for the "All / Unanswered" tabs in /admin/chatbot, without fetching full rows.
 export const getChatLogStats = cache(async (): Promise<{ total: number; unmatched: number }> => {
   const supabase = await createAdminClient();
   const [{ count: total }, { count: unmatched }] = await Promise.all([

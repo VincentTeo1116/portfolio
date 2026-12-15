@@ -1,11 +1,8 @@
-"""The grounded-answer prompt, shared by whichever chat backend is active (currently
-Groq -- see groq_service.py) so switching providers again later doesn't mean rewriting
-or duplicating this."""
+"""The grounded-answer prompt, kept apart from the provider so switching again doesn't mean rewriting it."""
 import re
 from datetime import date
 
-# Asking for "the latest project" should still show a few. The rule in the prompt alone was not followed, so it is repeated
-# right beside the question when the question is about recent work (English, Malay, Chinese).
+# The prompt rule alone wasn't followed, so the reminder is repeated right beside questions about recent work.
 _ABOUT_RECENT = re.compile(r"\b(latest|newest|recent|recently|terkini|terbaru)\b|最新|最近", re.IGNORECASE)
 _RECENT_REMINDER = "(If this is about projects and no number was asked for, list the first 3 of the project list, numbered, each with its month.)"
 

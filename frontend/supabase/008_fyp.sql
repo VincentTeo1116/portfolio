@@ -1,4 +1,4 @@
--- Singleton row like `profile` -- leave it empty and the site shows "Coming Soon".
+-- Single row like `profile`. Leave it empty and the site shows "Coming Soon".
 
 create table public.fyp (
   id smallint primary key default 1,
@@ -34,4 +34,4 @@ create policy "admin write" on public.fyp for all
 create policy "admin write" on public.fyp_images for all
   using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
 
--- No new Storage policies needed -- the portfolio-content bucket already covers any folder.
+-- No new Storage policies needed: the portfolio-content bucket already covers any folder.

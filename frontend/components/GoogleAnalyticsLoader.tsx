@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { analyticsConfigured, useConsent } from "@/lib/consent";
 
-// Loads Google Analytics only in production, never on /admin, and only after the visitor has accepted it in the cookie banner. Nothing is sent to Google before that.
+// Loads only in production, never on /admin, and only after the visitor accepts the cookie banner.
 export default function GoogleAnalyticsLoader() {
   const pathname = usePathname();
   const consent = useConsent();

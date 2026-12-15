@@ -2,12 +2,10 @@
 
 import { useEffect, useRef } from "react";
 
-// A quiet "neural network" behind the hero: drifting dots, each linked to its nearest few, with a pulse of light hopping along
-// the links now and then. Purely decorative, so it is hidden from assistive technology, never blocks clicks, stops when it is
-// off screen or the tab is hidden, and is a single still picture for visitors who ask for reduced motion.
+// Purely decorative: hidden from assistive tech, never blocks clicks, pauses off screen, still under reduced motion.
 
 const LINK_RADIUS = 170;
-const LINKS_PER_NODE = 3; // linking only to the nearest few keeps the web tidy instead of a tangle of crossing lines
+const LINKS_PER_NODE = 3; // only the nearest few, or the web turns into a tangle of crossing lines
 const AREA_PER_NODE = 12500; // px² of hero per dot, so a phone gets far fewer than a desktop
 const MAX_NODES = 85;
 const STRENGTH = 0.6;
@@ -69,7 +67,7 @@ export default function NeuralBackground() {
         if (node.x < 0 || node.x > width) node.vx *= -1;
         if (node.y < 0 || node.y > height) node.vy *= -1;
       }
-      // The dots drift slowly, so who is nearest to whom rarely changes: working it out every few frames is enough.
+      // Dots drift slowly, so working out who is nearest every few frames is enough.
       if (frameCount++ % 6 === 0) link();
 
       untilNextPulse -= dt;

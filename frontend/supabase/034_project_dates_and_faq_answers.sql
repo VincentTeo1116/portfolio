@@ -1,6 +1,4 @@
--- The month each project was built, and more chatbot Q&A, both from the owner's answers on 11 Dec 2026.
--- Run 033 first. Safe to run more than once: a date or answer already there (for example edited in /admin) is left as it is.
--- Published answers are public. After running it, press "Sync chatbot now" on /admin/chatbot.
+-- Fills in the month each project was built and more chatbot Q&A. Run 033 first; existing values are left alone.
 
 update public.projects p set built_on = d.month
 from (values

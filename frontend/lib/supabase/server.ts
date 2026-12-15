@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 
-// Cookie-authenticated Supabase client for Server Components/Actions/Route Handlers. Anon key only, RLS does the rest.
+// Cookie-based client for Server Components, Actions and Route Handlers. Anon key only, RLS does the rest.
 export async function createClient() {
   const cookieStore = await cookies();
 
@@ -19,7 +19,7 @@ export async function createClient() {
               cookieStore.set(name, value, { ...options, httpOnly: true });
             });
           } catch {
-            // Safe to ignore here -- the proxy already refreshes the session cookie.
+            // Safe to ignore: the proxy already refreshes the session cookie.
           }
         },
       },

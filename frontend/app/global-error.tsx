@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-// Replaces the root layout when the layout itself fails (it reads the profile from the database), so it brings its own document and inline styles: the site's stylesheet and theme are not available here.
+// Replaces the root layout when it fails, so it brings its own document and inline styles; no stylesheet or theme here.
 const page = {
   margin: 0,
   minHeight: "100vh",

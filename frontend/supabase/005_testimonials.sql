@@ -1,4 +1,4 @@
--- Adds testimonials/recommendations: a short quote + who said it, shown on the public site as social proof. Optional small avatar photo per entry, same upload pattern as the other single-image sections (research, work experience logo).
+-- Adds testimonials: a short quote, who said it, and an optional small avatar photo.
 
 create table public.testimonials (
   id uuid primary key default gen_random_uuid(),
@@ -18,4 +18,4 @@ create policy "public read" on public.testimonials for select using (true);
 create policy "admin write" on public.testimonials for all
   using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
 
--- No new Storage policies needed: the "portfolio-content" bucket's existing public-read / authenticated-write policies from schema.sql already cover any new folder path (e.g. testimonials/{id}/...).
+-- No new Storage policies needed: the bucket policies in schema.sql already cover any new folder.

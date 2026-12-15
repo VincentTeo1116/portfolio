@@ -1,4 +1,4 @@
-"""Question -> knowledge-base matches. Shared by the chat routes and scripts/eval_retrieval.py so both measure the same thing."""
+"""Shared by the chat routes and scripts/eval_retrieval.py so both measure the same thing."""
 from typing import Any
 
 from src.config import Config

@@ -1,27 +1,14 @@
 /**
- * Portfolio Chatbot Widget — drop-in, framework-agnostic.
- *
- * Usage (plain HTML / any framework that allows a <script> tag):
+ * Portfolio Chatbot Widget. Usage:
  *
  *   <script
  *     src="chatbot-widget.js"
  *     data-api-url="https://your-backend.example.com/api/chat"
  *     data-owner-name="Vincent"
- *     data-primary-color="#4f46e5"
- *     data-greeting="Hi! Ask me anything about Vincent's background, skills, or projects."
  *   ></script>
  *
- * Or configure via a global object set BEFORE this script loads (useful when
- * bundling, or when you don't want config in markup):
- *
- *   <script>
- *     window.PortfolioChatbotConfig = { apiUrl: "...", ownerName: "Vincent" };
- *   </script>
- *   <script src="chatbot-widget.js"></script>
- *
- * The widget auto-injects its own stylesheet (chatbot-widget.css, resolved
- * relative to this script's URL) unless data-no-css="true" is set, in which
- * case you must include the CSS yourself.
+ * Or set window.PortfolioChatbotConfig = { apiUrl: "...", ownerName: "Vincent" } before this script loads.
+ * The stylesheet loads by itself unless data-no-css="true" is set.
  */
 (function () {
   "use strict";
@@ -40,8 +27,7 @@
         noCss: scriptEl.getAttribute("data-no-css") === "true",
       };
     }
-    // Drop keys the script tag didn't actually set (getAttribute returns null),
-    // so they don't clobber defaults/globalConfig with null during the merge below.
+    // getAttribute returns null for keys the tag didn't set; drop them so they don't clobber the defaults below.
     Object.keys(attrConfig).forEach(function (k) {
       if (attrConfig[k] === null) delete attrConfig[k];
     });
@@ -78,9 +64,7 @@
     );
   }
 
-  /** Derives the streaming endpoint from the configured chat URL, e.g.
-   * ".../api/chat" -> ".../api/chat/stream". Returns null if apiUrl can't be parsed
-   * as a URL at all, in which case the caller falls back to the non-streaming call. */
+  // ".../api/chat" becomes ".../api/chat/stream"; null if apiUrl can't be parsed, and the caller falls back to non-streaming.
   function buildStreamUrl(apiUrl) {
     try {
       var u = new URL(apiUrl, window.location.href);
@@ -91,8 +75,7 @@
     }
   }
 
-  /** Derives the backend's health-check URL from the configured chat URL, e.g.
-   * ".../api/chat" -> ".../health". Returns null if apiUrl can't be parsed. */
+  // ".../api/chat" becomes ".../health"; null if apiUrl can't be parsed.
   function buildHealthUrl(apiUrl) {
     try {
       var u = new URL(apiUrl, window.location.href);
@@ -104,10 +87,7 @@
     }
   }
 
-  // Free-tier hosts (e.g. Render) put the backend to sleep after a period of no
-  // traffic; the first request afterward triggers a cold start that can take up to
-  // ~60s. These tune the status dot's state machine so a visitor sees "waking up"
-  // instead of the widget just silently hanging.
+  // Free hosts like Render sleep when idle and a cold start can take about 60s, so the status dot shows "waking up" meanwhile.
   var HEALTH_WAKE_RETRY_MS = 4000; // how often to re-check while waking up
   var HEALTH_WAKE_TIMEOUT_MS = 90000; // give up calling it "waking" after this long
   var HEALTH_OFFLINE_RETRY_MS = 30000; // how often to re-check once given up
@@ -136,9 +116,7 @@
     return node;
   }
 
-  // ---- Answer formatting ----
-  // Renders a small, fixed subset of markdown: paragraphs, bold, italic, inline code, links, bullet and numbered lists, and tables.
-  // Everything is built with DOM nodes and textContent (never innerHTML), so answer text can't inject markup.
+  // Markdown is built with DOM nodes and textContent, never innerHTML, so answer text can't inject markup.
 
   // Links are followed only to web addresses and paths on this site; anything else stays as plain text.
   function safeHref(url) {
@@ -185,15 +163,14 @@
     return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(function (cell) { return cell.trim(); });
   }
 
-  // While an answer is still arriving, a marker may have opened without its closing half yet. Hide it until it is complete.
+  // While streaming, a marker can open before its closing half arrives, so hide it until it's complete.
   function hideDangling(text) {
     if ((text.match(/\*\*/g) || []).length % 2) text = text.slice(0, text.lastIndexOf("**")) + text.slice(text.lastIndexOf("**") + 2);
     if ((text.match(/`/g) || []).length % 2) text = text.slice(0, text.lastIndexOf("`")) + text.slice(text.lastIndexOf("`") + 1);
     return text;
   }
 
-  // Newly streamed words fade in. The bubble is redrawn on every chunk, so each chunk's arrival time is kept and its fade is
-  // resumed where it had got to, instead of restarting or being cut short.
+  // The bubble is redrawn on every chunk, so each chunk's arrival time is kept and its fade resumes where it was.
   var FADE_MS = 450;
   function fadeRecent(node, marks) {
     var now = Date.now();
@@ -318,10 +295,10 @@
     return typeof url === "string" && /^\/(?!\/)/.test(url);
   }
 
-  // Replies that admit they have no answer -- worth offering a way to reach the owner directly.
+  // Replies that admit they have no answer, so it's worth offering a way to reach the owner.
   var UNKNOWN_RE = /(don't|do not|doesn't|does not|didn't|did not) (have|know|see|find)|no (such )?(information|info|details)|not (sure|certain)|couldn't find|can't find|cannot find|unable to (find|answer)|reach out/i;
 
-  // ".../api/chat" -> ".../api/chat/feedback"; null if the URL can't be parsed.
+  // ".../api/chat" becomes ".../api/chat/feedback"; null if the URL can't be parsed.
   function buildFeedbackUrl(apiUrl) {
     try {
       var u = new URL(apiUrl, window.location.href);
@@ -335,12 +312,12 @@
   function rateLimitedError(message) {
     var err = new Error("Rate limited");
     err.rateLimited = true;
-    // The server explains which limit was reached (per minute, hour or day). Kept only when it is plain, reasonably short text.
+    // The server says which limit was hit; it's kept only when it is plain, reasonably short text.
     err.politeMessage = typeof message === "string" && message && message.length <= 400 ? message : null;
     return err;
   }
 
-  // Turns a 429 response into a rejected promise carrying the server's explanation, or none if the body cannot be read.
+  // Turns a 429 into a rejected promise carrying the server's explanation, or none if the body can't be read.
   function rejectRateLimited(res) {
     var detail;
     try {
@@ -468,7 +445,7 @@
     this.launcher.setAttribute("aria-expanded", "false");
   };
 
-  // Public, intentional entry point for the evaluation lab: prefill for review, never auto-send.
+  // Public entry point for the evaluation lab: prefills for review, never auto-sends.
   ChatbotWidget.prototype.prefillQuestion = function (question) {
     var value = String(question || "").trim().slice(0, 500);
     if (!value) return;
@@ -589,8 +566,7 @@
     this._scrollToBottom();
   };
 
-  // Under each answer: thumbs up/down (logged for the owner to review) and, when the bot had no real answer or got a thumbs-down,
-  // a prompt to contact the owner directly so the visitor is never left at a dead end.
+  // Thumbs up/down, plus a contact prompt after a non-answer or a thumbs-down so the visitor isn't left at a dead end.
   ChatbotWidget.prototype._addFollowUps = function (question, data) {
     if (data.meeting_prefill) return;
     var self = this;
@@ -637,8 +613,7 @@
           fetch(feedbackUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            // The token is the one-time ticket that came with this answer; the server stores its own copy of the question and
-            // answer from it. The other fields are only for a backend that predates tickets.
+            // The token is this answer's one-time ticket; the other fields are only for a backend that predates tickets.
             body: JSON.stringify({ token: data.feedback_token || undefined, question: question, answer: answer, rating: rating, matched: hasSources }),
           }).catch(function () {});
         } catch (e) {}
@@ -659,11 +634,7 @@
     }
   };
 
-  // Fires when the backend's tool-calling pass detects the visitor wants to connect -- opens
-  // the site's own "Request a meeting" modal pre-filled with whatever it drafted, same
-  // custom-event pattern the nav uses for the command palette/terminal. The visitor still
-  // reviews and sends it themselves; nothing here submits on their behalf. No extra chat
-  // message here -- the backend's own "answer" text (already shown) is the confirmation.
+  // Opens the site's meeting modal pre-filled with the backend's draft; the visitor still reviews and sends it themselves.
   ChatbotWidget.prototype._handleMeetingPrefill = function (prefill) {
     if (!prefill) return;
     window.dispatchEvent(new CustomEvent("portfolio:open-meeting-request", { detail: prefill }));
@@ -688,8 +659,7 @@
     opening_meeting: [3, "pcw-orbwrap--write"],
   };
 
-  // While waiting: an orb, the current stage as one line of text, and four small bars. The stages are the ones the server
-  // reports, never invented. When the answer starts, the orb stays and the answer bubble takes the place of the text.
+  // The stages shown are the ones the server reports, never invented.
   ChatbotWidget.prototype._showProgress = function () {
     var row = el("div", "pcw-think");
     this.progressOrb = el("div", "pcw-orbwrap", { "aria-hidden": "true" });
@@ -797,8 +767,7 @@
   };
 
   ChatbotWidget.prototype._scrollToBottom = function () {
-    // While the panel is closed nothing is visible to scroll, and reading the list's height would make the browser
-    // lay out the whole host page (a long pause at page load on slow phones). open() catches up instead.
+    // Skip while closed: reading the list's height makes the browser lay out the whole page. open() catches up instead.
     if (!this.isOpen) return;
     this.messagesEl.scrollTop = this.messagesEl.scrollHeight;
   };
@@ -850,8 +819,7 @@
       })
       .catch(function () {
         if (self.status === "online") {
-          // Was working before -- treat any failure now as going back to sleep
-          // (or briefly down) rather than waiting out a fresh wake-up timeout.
+          // It was working before, so treat a failure as gone back to sleep, not a fresh wake-up timeout.
           self._setStatus("offline");
           self._scheduleHealthCheck(HEALTH_OFFLINE_RETRY_MS);
           return;
@@ -867,10 +835,7 @@
       });
   };
 
-  // Pings the backend as soon as the widget loads (so a sleeping Render instance starts
-  // waking up before the visitor even opens the chat panel), tracks online/waking/offline
-  // state on the status dots, and re-checks promptly whenever the tab becomes visible
-  // again (it may have gone back to sleep while the visitor was on another tab).
+  // Pings on load so a sleeping Render instance starts waking early, and re-checks when the tab becomes visible again.
   ChatbotWidget.prototype._startHealthMonitor = function () {
     var self = this;
     this._monitorStartedAt = Date.now();
@@ -892,10 +857,7 @@
     this.history = turns.slice(-6);
   };
 
-  // Reads a newline-delimited-JSON stream from /api/chat/stream. Resolves once the
-  // stream is done with something on screen (a full answer, or a partial one with an
-  // explanatory note appended); only REJECTS when nothing was ever shown at all, which
-  // is the signal _send() uses to fall back to the plain, non-streaming endpoint.
+  // Rejects only when nothing was shown at all, which tells _send() to fall back to the non-streaming endpoint.
   ChatbotWidget.prototype._sendStreaming = function (question) {
     var self = this;
     var streamUrl = buildStreamUrl(this.config.apiUrl);
@@ -952,8 +914,7 @@
             self._hideTyping();
             bubble = self._answerBubble();
           }
-          // Snap to the server's canonical answer (tidied, with key names in bold), even if the
-          // raw streamed chunks briefly differed from it.
+          // Snap to the server's final answer (tidied, key names in bold), even if the streamed chunks differed.
           renderRich(bubble, msg.answer || text || "Sorry, I couldn't find an answer to that.");
           fadeRecent(bubble, marks);
           self._finishProgress();
@@ -1011,9 +972,7 @@
     });
   };
 
-  // The original, reliable request/response call -- used as a fallback whenever
-  // streaming can't even get started (old browser, network hiccup, backend not yet
-  // redeployed with the /stream route, etc.).
+  // The plain request/response call, used when streaming can't start (old browser, network hiccup, no /stream route).
   ChatbotWidget.prototype._sendNonStreaming = function (question) {
     var self = this;
     this._removeProgress();

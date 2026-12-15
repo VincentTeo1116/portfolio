@@ -1,6 +1,6 @@
 import history from "@/lib/evaluation-history.json";
 
-// Each entry is one run of portfolio-chatbot-backend/scripts/eval_chatbot.py --save (older runs measured less, so most fields can be null).
+// One entry per eval_chatbot.py --save run (portfolio-chatbot-backend/scripts); older runs have null fields.
 type Run = {
   date: string;
   commit: string | null;
@@ -66,7 +66,6 @@ function Bar({ label, part, whole }: { label: string; part: number; whole: numbe
   );
 }
 
-/** Latest evaluation run plus the run history, read from a JSON file the evaluation script appends to. */
 export default function EvaluationHistory() {
   const runs = history as Run[];
   const latest = runs[runs.length - 1];

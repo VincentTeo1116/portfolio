@@ -5,7 +5,7 @@ export type SyncResult =
   | { ok: true; upserted: number; unchanged: number; removed: number; skipped: number }
   | { ok: false; error: string };
 
-// Free hosts put idle backends to sleep and answer 502/503 until they wake (~30 s), so ping /health first and wait for it.
+// Free hosts sleep when idle and answer 502/503 for about 30 s, so ping /health first and wait.
 async function wakeBackend(syncUrl: string) {
   try {
     await fetch(new URL("/health", syncUrl), { cache: "no-store", signal: AbortSignal.timeout(50_000) });
@@ -38,7 +38,7 @@ export async function syncChatbotNow(): Promise<SyncResult> {
   }
 }
 
-// Runs after the response is sent, so a slow/offline backend never delays or fails the admin save itself.
+// Runs after the response is sent, so a slow or offline backend never delays or fails the admin save.
 export function queueChatbotSync() {
   if (!process.env.CHATBOT_SYNC_URL) return;
   after(async () => {

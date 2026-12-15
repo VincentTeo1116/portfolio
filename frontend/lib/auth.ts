@@ -3,7 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { isAllowedAdmin } from "@/lib/admin-access";
 import { createClient } from "@/lib/supabase/server";
 
-// First line of every admin server action. The proxy already guards /admin pages, but a server action is an endpoint in its own right, so it must not depend on that alone.
+// First line of every admin server action: the proxy guards /admin pages, but an action is its own endpoint.
 export async function requireAdmin(): Promise<User> {
   const supabase = await createClient();
   const {

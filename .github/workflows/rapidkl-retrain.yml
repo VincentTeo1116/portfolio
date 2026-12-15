@@ -1,8 +1,6 @@
 name: Rapid KL retrain
 
-# On the 1st of every month this retrains the forecasting model on all the data published so far, so it keeps up with slow
-# changes in ridership. The design (features, number of trees, range calibration) stays as tested in results/metrics.json;
-# only the training data grows. The new model files go on the "forecast-data" release, where the daily forecast picks them up.
+# Retrains monthly on all the data so far; the design stays as tested, and the daily forecast picks up the new files.
 on:
   schedule:
     - cron: "0 17 1 * *" # 01:00 Malaysia time on the 2nd, after that evening's forecast
@@ -60,7 +58,7 @@ jobs:
               change = abs(sum(s["forecast"]) / sum(old[s["id"]]["forecast"]) - 1)
               worst = max(worst, change)
               print(f"{s['label']:40} 28-day total changes by {change:.1%}")
-          # A month of extra data should nudge the forecast, not rewrite it. A large jump means something is wrong with the data or the run.
+          # A month of extra data should only nudge the forecast, so a large jump means something went wrong.
           assert worst < 0.15, f"largest change {worst:.1%} is over the 15% limit: not publishing"
           EOF
       - name: Publish the retrained model

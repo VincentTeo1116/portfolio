@@ -14,7 +14,7 @@ export default function StatCounter({
   label: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  // Starts at the real figure, so the server-rendered page, search engines and visitors without JavaScript all read the true number rather than 0.
+  // Starts at the real figure so the server page, search engines and no-JS visitors read the true number, not 0.
   const [display, setDisplay] = useState(value);
 
   useEffect(() => {
@@ -25,12 +25,12 @@ export default function StatCounter({
 
     let frame = 0;
     let first = true;
-    // The observer reports where the counter is without forcing the browser to lay out the whole page first, which measuring it directly here did (about half a second on a slow phone, during start-up).
+    // The observer finds the counter without forcing a full-page layout, which measuring it directly here did.
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (first) {
           first = false;
-          // Already on screen when the page became interactive (a deep link to this section): leave the figure alone instead of flashing it back to 0.
+          // Already on screen at start (a deep link here): leave the figure alone instead of flashing back to 0.
           if (entry.isIntersecting) {
             observer.disconnect();
             return;

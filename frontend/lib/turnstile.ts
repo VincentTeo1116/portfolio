@@ -1,6 +1,6 @@
 import "server-only";
 
-// Cloudflare Turnstile is optional: with TURNSTILE_SECRET_KEY unset nothing is checked, so the site works before the keys exist. Once it is set, every protected form must carry a valid token.
+// Optional: with TURNSTILE_SECRET_KEY unset nothing is checked, so the site works before the keys exist.
 export function turnstileEnabled(): boolean {
   return !!process.env.TURNSTILE_SECRET_KEY;
 }

@@ -11,11 +11,11 @@ const pill = {
 };
 
 const MAX_LEVEL = 5;
-// Collapsed groups keep their strongest skills (original order preserved) and fold the rest behind a "+N more" pill: 4 on phones, 6 from `sm` up.
+// Collapsed groups keep their strongest skills and fold the rest behind "+N more": 4 on phones, 6 from `sm` up.
 const PHONE_COUNT = 4;
 const DESKTOP_COUNT = 6;
 
-/** Five small dots showing proficiency (filled up to `level`, out of 5). */
+/** Five dots, filled up to `level`. */
 function ProficiencyDots({ level }: { level: number }) {
   const clamped = Math.max(0, Math.min(MAX_LEVEL, Math.round(level)));
   return (
@@ -30,7 +30,6 @@ function ProficiencyDots({ level }: { level: number }) {
   );
 }
 
-/** One skill category: its pills pop in one by one, then bounce on hover. Each pill carries a small proficiency-dot rating next to the skill name. */
 export default function SkillGroup({ category, items }: { category: string; items: SkillItem[] }) {
   const [expanded, setExpanded] = useState(false);
   const byLevel = [...items].sort((a, b) => b.level - a.level);

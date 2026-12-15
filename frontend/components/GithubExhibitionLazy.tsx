@@ -11,10 +11,7 @@ const NEAR_MARGIN = "800px";
 
 type Props = { username: string; repositories: GithubRepository[] };
 
-/**
- * A plain list of the repositories. It is what the server sends, what search engines and visitors without JavaScript read,
- * and what stays on screen if the interactive gallery cannot be downloaded. It carries the same id as the gallery, so links to #github-exhibition work either way.
- */
+/** Plain list for search engines and no-JS visitors; shares the gallery's id so #github-exhibition still works. */
 function RepositoryList({ username, repositories }: Props) {
   return (
     <div id={SECTION_ID} className="relative isolate mt-16 scroll-mt-24">
@@ -45,10 +42,7 @@ function RepositoryList({ username, repositories }: Props) {
   );
 }
 
-/**
- * The interactive gallery is the heaviest thing on the homepage to start up (it measures and animates every layer), and it sits several screens down.
- * Starting it with the rest of the page delayed the first tap on slow phones, so its code is fetched and run only when the visitor scrolls near it.
- */
+/** The gallery is the heaviest thing on the homepage to start, so its code only loads when the visitor scrolls near. */
 export default function GithubExhibitionLazy(props: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
@@ -69,12 +63,12 @@ export default function GithubExhibitionLazy(props: Props) {
       },
       { rootMargin: `${NEAR_MARGIN} 0px` }
     );
-    // Watch the enclosing page section, not this element: off-screen sections skip layout (content-visibility), so an element inside one has no reliable position until the section itself comes near.
+    // Watch the page section, not this element: off-screen sections skip layout, so positions inside aren't reliable.
     observer.observe(node.closest("section") ?? node);
     return () => observer.disconnect();
   }, [near]);
 
-  // A link straight to this block (#github-exhibition) arrives while it is still being streamed in, so the browser's own jump can miss it. Scroll there once it exists; coming near then loads the gallery as usual.
+  // A direct #github-exhibition link can arrive before this block is streamed in, so scroll there once it exists.
   useEffect(() => {
     const jump = () => {
       if (window.location.hash === `#${SECTION_ID}`) ref.current?.scrollIntoView({ block: "start" });

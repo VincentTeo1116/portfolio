@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Refreshes the Supabase session cookie per request and reports whether it's authenticated. Called from root proxy.ts.
+// Refreshes the Supabase session cookie on each request. Called from the root proxy.ts.
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 

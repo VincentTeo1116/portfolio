@@ -1,8 +1,5 @@
--- Adds two projects: VinExpenses (featured, full case study) and the SkyBrief Telegram bot (short case study).
--- Run once in the Supabase SQL editor. Safe to rerun: a project whose slug already exists is left unchanged.
--- READ FIRST: the "contribution" text says each was designed and built solo, based on the git history. Edit it in
--- /admin/projects if that is not the full picture.
--- Facts are taken from each project's README, SECURITY.md, source and test suite as of 13 Nov 2026.
+-- Adds the VinExpenses and SkyBrief Telegram bot projects. Safe to rerun: existing slugs are left alone.
+-- The "contribution" text says each was built solo, going by the git history. Edit it in /admin/projects if not.
 
 insert into public.projects (slug, title, description, tags, links, featured, sort_order, role, impact, seo_title, seo_description, case_study)
 select

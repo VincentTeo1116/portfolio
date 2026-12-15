@@ -1,6 +1,4 @@
-"""Turns knowledge-base rows (built from Supabase, see supabase_source.py) into Pinecone vectors.
-Only entries that are new or have changed are embedded again, because every embedding counts against the Gemini quota. Each
-vector carries a fingerprint of what produced it, so the next sync can tell."""
+"""Turns knowledge-base rows into Pinecone vectors, embedding only new or changed ones to save Gemini quota."""
 import hashlib
 import json
 import logging
@@ -18,8 +16,7 @@ logger = logging.getLogger(__name__)
 
 REQUIRED_FIELDS = ("category", "question", "answer")
 
-# Waits before trying again when Gemini says there are too many requests. A per-minute limit clears within these; a daily one
-# does not, and the sync then fails, keeping what it had already saved. Together they stay inside the site's 90-second wait.
+# Waits before retrying when Gemini says too many requests. Together they stay inside the site's 90-second wait.
 RETRY_DELAYS = (20, 40)
 SAVE_EVERY = 20  # entries embedded before they are saved, so a sync that fails partway does not start over
 
@@ -42,12 +39,12 @@ def source_url(category: str, url: str = "") -> str:
 
 
 def _row_id(row: dict[str, Any]) -> str:
-    """Stable id derived from category+question so edits update in place."""
+    """Stable id from category and question, so edits update in place."""
     key = f"{row.get('category', '')}|{row.get('question', '')}".lower().strip()
     return hashlib.md5(key.encode("utf-8")).hexdigest()
 
 
-# Words a visitor might use that the entry's own text doesn't, added to what gets embedded (never shown or stored as the answer).
+# Words a visitor might use that the entry doesn't; they are embedded but never shown or stored as the answer.
 CATEGORY_KEYWORDS = {
     "About": "who, introduction, background, summary, open to work, availability, hiring, job opportunities",
     "Contact": "email, phone, linkedin, github, reach out, get in touch, hire, social media",
@@ -100,7 +97,7 @@ def _stored_fingerprints(ids: list[str]) -> dict[str, str]:
 
 
 def sync_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    """Embed and upsert the new or changed active rows; delete vectors for rows that are gone or marked inactive."""
+    """Embeds new or changed active rows and deletes vectors for rows that are gone or inactive."""
     valid_rows = []
     skipped = 0
     for row in rows:
@@ -113,7 +110,7 @@ def sync_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
             continue
         valid_rows.append(row)
 
-    # Keyed by id, so two rows with the same category and question are embedded once (the later one wins, as before).
+    # Keyed by id, so two rows with the same category and question are embedded once (the later one wins).
     entries: dict[str, tuple[str, dict[str, Any]]] = {}
     for row in valid_rows:
         metadata = {

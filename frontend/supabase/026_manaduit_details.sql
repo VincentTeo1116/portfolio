@@ -1,14 +1,5 @@
--- VinExpenses was renamed ManaDuit and rebuilt in React and TypeScript, now served from manaduit.com. The project row already has
--- the new address and links; this brings the remaining details in line with the app as it is now:
---   * the name is written "ManaDuit" (one word), in the title and the search title;
---   * the optional AI receipt helper is no longer part of the app, so it is removed from the text and the tags;
---   * the stack, hosting and test figures are updated.
---
--- Every change only replaces a sentence if it is still there, so it is safe to run twice and leaves your own later edits alone.
--- Test figures are the ones recorded in the ManaDuit repository (docs/VERIFICATION.md).
---
--- After running this, open the project in /admin and press Save once: that refreshes the public pages and the chatbot straight
--- away. Changes made in the SQL editor are otherwise only picked up within the hour, and not by the chatbot at all.
+-- Brings the ManaDuit project (formerly VinExpenses) in line with the rebuilt app: name, tags, stack, test figures.
+-- Safe to rerun. Afterwards press Save on the project in /admin, or the chatbot never picks up the change.
 
 update public.projects
 set

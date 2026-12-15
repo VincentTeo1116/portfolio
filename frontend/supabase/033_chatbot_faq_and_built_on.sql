@@ -1,9 +1,5 @@
--- 1. projects.built_on: the month a project was built, so the chatbot knows which ones are the latest. Fill it in per project in
---    /admin/projects. While it is empty, the day the project was added to the site is used instead.
--- 2. faq: your own questions and answers, edited at /admin/faq, for things the rest of the site does not say.
---    Published answers are public: the chatbot repeats them and anyone can read them. Put nothing private there.
---
--- Safe to run more than once. After running it, press "Sync chatbot now" on /admin/chatbot.
+-- Adds projects.built_on (so the chatbot knows the latest projects) and the faq table edited at /admin/faq.
+-- Published FAQ answers are public, so put nothing private there.
 
 alter table public.projects add column if not exists built_on date;
 update public.projects set built_on = date '2026-12-01' where slug = 'cuti2u' and built_on is null;

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { ContributionCalendar, ContributionDay } from "@/lib/github";
 
-// Phones show only the most recent weeks so each square stays big enough to read and tap; from `sm` up the whole year fits.
+// Phones show only the latest weeks so each square stays big enough to tap; from `sm` up the whole year fits.
 const PHONE_WEEKS = 18;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const LEVELS = ["bg-surface-hover", "bg-indigo-400/30", "bg-indigo-400/60", "bg-indigo-400", "bg-indigo-500"];
@@ -15,7 +15,6 @@ function describe(day: ContributionDay) {
   return `${day.count} contribution${day.count === 1 ? "" : "s"} on ${when}`;
 }
 
-/** Contribution calendar (weeks x days) in the site's indigo. Fills the available width; hover or tap a square to read that day's count. */
 export default function ContributionGraph({ calendar }: { calendar: ContributionCalendar }) {
   const [selected, setSelected] = useState<ContributionDay | null>(null);
   const weeks = calendar.weeks.filter((week) => week.length > 0);

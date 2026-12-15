@@ -40,7 +40,7 @@ function Panel({ intro, chart, stats, note, link }: { intro: string; chart: Reac
   );
 }
 
-/** Working models next to the published paper. `caseStudies` lists the project slugs that exist, so a link only appears once its page does. */
+/** `caseStudies` lists the project slugs that exist, so a link only appears once its page does. */
 export default function ModelDemo({ caseStudies = [] }: { caseStudies?: string[] }) {
   const { overall } = metrics;
   const { network, stations } = rapidKl.backtest;

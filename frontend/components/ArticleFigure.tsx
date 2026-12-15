@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 type Bar = { label: string; value: number; model?: boolean };
 type BarGroup = { title: string; bars: Bar[] };
 
-// Rapid KL forecast, whole network, test year 12 Nov 2025 to 11 Nov 2026. From rapidkl-forecast/results/metrics.json (byDayType.network).
+// Rapid KL test year, 12 Nov 2025 to 11 Nov 2026, from rapidkl-forecast/results/metrics.json (byDayType.network).
 const RAPIDKL_ERROR: BarGroup[] = [
   { title: "Ordinary days", bars: [
     { label: "Model", value: 3.6, model: true },
@@ -17,7 +17,7 @@ const RAPIDKL_ERROR: BarGroup[] = [
   ] },
 ];
 
-/** Horizontal bars on one shared scale. Every bar carries its own name and value, so nothing depends on colour alone. */
+/** Every bar carries its own name and value, so nothing depends on colour alone. */
 function BarGroups({ groups, unit }: { groups: BarGroup[]; unit: string }) {
   const max = Math.max(...groups.flatMap((group) => group.bars.map((bar) => bar.value)));
   return (
@@ -50,7 +50,7 @@ const FIGURES = {
 
 export type ArticleFigureId = keyof typeof FIGURES;
 
-/** A chart inside an article. Charts are drawn by the page, so they follow the light and dark theme. */
+/** Charts are drawn by the page, so they follow the light and dark theme. */
 export default function ArticleFigure({ id, caption }: { id: ArticleFigureId; caption: string }) {
   return (
     <figure className="mt-6 rounded-2xl border border-border bg-surface p-5 sm:p-6">

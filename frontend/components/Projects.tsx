@@ -15,7 +15,7 @@ import type { Project } from "@/lib/types";
 // Loaded on first open: most visitors never open it, so it shouldn't be in the initial bundle.
 const ProjectModal = dynamic(() => import("@/components/ProjectModal"));
 
-// Collapsed view shows this many on every screen size, so a project never appears on desktop but not on a phone.
+// The collapsed view shows this many on every screen size, so desktop and phone never disagree.
 const COLLAPSED_COUNT = 4;
 // Award winners are picked first, then featured projects, then the rest in their admin order.
 const highlightRank = (p: Project) => (p.award ? 0 : p.featured ? 1 : 2);
@@ -71,7 +71,7 @@ export default function Projects({ projects }: { projects: Project[] }) {
                   id={`project-${p.slug}`}
                   className="group h-full scroll-mt-24 rounded-2xl border border-border bg-surface overflow-hidden transition-colors duration-300 hover:border-indigo-400/40 hover:shadow-2xl hover:shadow-indigo-500/10 target:border-indigo-400/70 target:ring-2 target:ring-indigo-400/40"
                 >
-                  {/* Same name as the media on /projects/[slug]: opening the case study grows this image into that page's header. */}
+                  {/* Same name as the media on /projects/[slug], so opening the case study grows this image into that header. */}
                   <ViewTransition name={`project-media-${p.slug}`} share="morph" default="none">
                   <div
                     className={`relative aspect-[8/5] overflow-hidden ${previewable ? "cursor-pointer" : ""}`}
@@ -83,7 +83,7 @@ export default function Projects({ projects }: { projects: Project[] }) {
                       sizes="(min-width: 1152px) 536px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 48px)"
                       className="transition-transform duration-500 group-hover:scale-105"
                     />
-                    {/* One wrapping row, so a project that is both featured and an award winner shows two badges side by side instead of one on top of the other. */}
+                    {/* One wrapping row, so featured and award badges sit side by side instead of stacking. */}
                     {(p.featured || p.award) && (
                       <div className="absolute inset-x-3 top-3 flex flex-wrap gap-2">
                         {p.award && (

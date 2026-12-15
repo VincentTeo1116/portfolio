@@ -12,19 +12,19 @@ import { statusFromForm } from "@/lib/project-status";
 function refresh() {
   revalidatePath("/");
   revalidatePath("/admin/projects");
-  revalidatePath("/projects"); // the list of every project
+  revalidatePath("/projects");
   revalidatePath("/projects/[slug]", "page");
-  revalidatePath("/services"); // it features two projects by name
+  revalidatePath("/services"); // the services page features two projects by name
   revalidatePath("/sitemap.xml");
 }
 
-/** { status } when the form carries a valid one. The field is absent until migration 024 has been run, and then nothing is sent, so saving still works. */
+/** Sends nothing when the form has no valid status, so saving still works before migration 024. */
 function statusField(formData: FormData) {
   const status = statusFromForm(formData.get("status"));
   return status ? { status } : {};
 }
 
-/** { built_on } from the month field. Nothing is sent when it was and stays empty, so saving works before migration 033. */
+/** Sends nothing when the month stays empty, so saving still works before migration 033. */
 function builtOnField(formData: FormData) {
   const month = String(formData.get("builtOn") ?? "");
   if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return { built_on: `${month}-01` };
@@ -126,7 +126,7 @@ export async function updateProject(formData: FormData) {
   return { ok: true };
 }
 
-/** Hides or publishes a project from the list. sort_order is not touched, so a project that is published again goes back to its old place. */
+/** sort_order is left alone, so a project that is published again goes back to its old place. */
 export async function setProjectStatus(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");

@@ -59,7 +59,7 @@ export default function GithubExhibition({
     if (!selected || languageMix[selected.id] !== undefined) return;
 
     let cancelled = false;
-    // Routed through our own cached server endpoint (lib/github.ts:getRepoLanguages) instead of calling GitHub directly from the browser -- shares one 6h-cached result across every visitor instead of every visitor spending their own unauthenticated rate limit.
+    // Uses our 6h-cached endpoint (lib/github.ts:getRepoLanguages) so visitors don't spend their own GitHub rate limit.
     fetch(`/api/github/languages?owner=${encodeURIComponent(username)}&repo=${encodeURIComponent(selected.name)}`)
       .then((response) => {
         if (!response.ok) throw new Error("Could not load this repository's languages");

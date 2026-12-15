@@ -1,5 +1,4 @@
--- Run after migration 013. Safe to rerun; existing authored SEO text/details are preserved.
--- This adds editorial controls without changing public-read/admin-write RLS policies.
+-- Adds SEO title and description fields, plus research case studies. Run after 013; safe to rerun, existing text is kept.
 begin;
 
 alter table public.projects add column if not exists seo_title text;
@@ -32,8 +31,7 @@ set seo_title = coalesce(nullif(btrim(seo_title), ''), 'XGBoost and SHAP for Cro
 where slug = 'xgboost-shap-passenger-flow'
   and (nullif(btrim(seo_title), '') is null or nullif(btrim(seo_description), '') is null);
 
--- Only facts already recorded in the portfolio are included. Personal contribution,
--- experimental setup, and numerical findings must be supplied from the actual work.
+-- Only facts already in the portfolio; contribution, setup and numbers must come from the actual work.
 update public.research
 set case_study = jsonb_build_object(
   'problem', $$The research addresses forecasting cross-border passenger flow in Hong Kong. Alongside making predictions, it considers how the factors behind those predictions can be explained to support interpretation.$$,

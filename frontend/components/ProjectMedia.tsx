@@ -10,7 +10,7 @@ type Slide =
 
 const AUTO_ADVANCE_MS = 3000;
 
-// Pulls the video id out of any common YouTube URL shape; null means treat it as a direct video file instead.
+// Null means it's not a YouTube URL, so treat it as a direct video file.
 function getYouTubeEmbedId(url: string): string | null {
   try {
     const u = new URL(url);
@@ -27,7 +27,7 @@ function getYouTubeEmbedId(url: string): string | null {
   return null;
 }
 
-// Video-first auto-advancing carousel shared by ProjectModal and the case-study page. Owns its own slide state.
+// Shared by ProjectModal and the case-study page.
 export default function ProjectMedia({
   title,
   image,
@@ -44,7 +44,7 @@ export default function ProjectMedia({
   children?: ReactNode;
 }) {
   const slides = useMemo<Slide[]>(() => {
-    // The cover leads, then the screenshots. The set keeps a picture from showing twice when the cover is also in the list.
+    // Cover first, then screenshots. The set stops the cover showing twice when it's also in the list.
     const images = [...new Set([image, ...(screenshots ?? [])])];
     const imageSlides: Slide[] = images.map((src) => ({ kind: "image", src }));
     if (!demoVideoUrl) return imageSlides;
@@ -73,7 +73,7 @@ export default function ProjectMedia({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [total]);
 
-  // Auto-advance every 3s, but pause on a video slide or while hovering.
+  // Auto-advance pauses on a video slide or while hovering.
   useEffect(() => {
     if (total <= 1 || isHovering || slides[index]?.kind !== "image") return;
     const timer = setTimeout(goNext, AUTO_ADVANCE_MS);

@@ -1,6 +1,5 @@
--- Makes "admin" mean one specific account instead of "anyone who has signed up", stops anonymous listing of the file bucket, and caps the size of what visitors can insert.
--- Run once in the Supabase SQL editor, after turning off "Allow new users to sign up" (Authentication -> Sign In / Providers).
--- It runs in one transaction: if anything fails (for example the email below matches nobody), nothing is changed.
+-- Makes "admin" one specific account, stops anonymous bucket listing, and caps the size of visitor inserts.
+-- Turn off "Allow new users to sign up" in Supabase first. One transaction, so a failure changes nothing.
 
 begin;
 
@@ -14,7 +13,7 @@ insert into public.admin_users (user_id)
 select id from auth.users where lower(email) = lower('YOUR-ADMIN-EMAIL@example.com')
 on conflict do nothing;
 
--- Stop here if nobody matched: switching the policies below without an admin row would lock you out of /admin.
+-- Stops here if nobody matched, because changing the policies without an admin row would lock you out of /admin.
 do $$
 begin
   if not exists (select 1 from public.admin_users) then
@@ -58,7 +57,7 @@ drop policy if exists "admin delete" on public.chat_feedback;
 create policy "admin read" on public.chat_feedback for select using (public.is_admin());
 create policy "admin delete" on public.chat_feedback for delete using (public.is_admin());
 
--- 4. File bucket: only an admin may upload, replace or delete. Listing is admin-only too; files already published keep working because a public bucket serves each file by its URL without a select policy.
+-- 4. File bucket: only an admin may upload, delete or list. A public bucket still serves published files by URL.
 drop policy if exists "public read portfolio-content" on storage.objects;
 drop policy if exists "authenticated insert portfolio-content" on storage.objects;
 drop policy if exists "authenticated update portfolio-content" on storage.objects;
@@ -72,7 +71,7 @@ create policy "admin insert portfolio-content" on storage.objects for insert wit
 create policy "admin update portfolio-content" on storage.objects for update using (bucket_id = 'portfolio-content' and public.is_admin());
 create policy "admin delete portfolio-content" on storage.objects for delete using (bucket_id = 'portfolio-content' and public.is_admin());
 
--- 5. Size limits on what anonymous visitors can insert (not valid = existing rows are left alone; new and edited rows are checked).
+-- 5. Size limits on visitor inserts. "not valid" leaves existing rows alone and checks new and edited ones.
 alter table public.chat_logs drop constraint if exists chat_logs_size;
 alter table public.chat_logs add constraint chat_logs_size check (char_length(question) <= 500 and char_length(answer) <= 2000) not valid;
 
@@ -92,8 +91,4 @@ alter table public.testimonials add constraint testimonials_size check (
 
 commit;
 
--- Optional: delete chat logs and feedback after 90 days. Needs the pg_cron extension (Database -> Extensions -> pg_cron); then run:
--- select cron.schedule('purge-chat-data', '15 3 * * *', $$
---   delete from public.chat_logs where created_at < now() - interval '90 days';
---   delete from public.chat_feedback where created_at < now() - interval '90 days';
--- $$);
+-- Optional: schedule a pg_cron job to delete chat_logs and chat_feedback rows older than 90 days.

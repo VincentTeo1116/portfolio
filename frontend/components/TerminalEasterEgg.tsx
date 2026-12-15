@@ -28,13 +28,13 @@ export default function TerminalEasterEgg(data: TerminalData) {
   const bufferRef = useRef("");
   const historyRef = useRef<string[]>([]);
   const historyIndexRef = useRef(0);
-  // True while a command that waits on the network (forecast) is running, so stray keys are not mixed into its output.
+  // True while a network command (forecast) is running, so stray keys don't get mixed into its output.
   const busyRef = useRef(false);
 
   const resumeUrl = data.profile.contact.resumeUrl;
   const shell = useMemo(() => {
     const actions: TerminalActions = {
-      // Sections on this page and other pages alike go through the router, which scrolls to a #section for us.
+      // Every section goes through the router, which scrolls to a #section for us.
       navigate: (href) => router.push(href),
       openExternal: (url) => {
         window.open(url, "_blank", "noopener,noreferrer");
@@ -109,7 +109,7 @@ export default function TerminalEasterEgg(data: TerminalData) {
       }
       result.lines.forEach((line) => term.writeln(line));
       prompt(term);
-      // Jumping to a section moves keyboard focus to the page; hand it back so the next command can be typed straight away.
+      // Jumping to a section moves focus to the page; hand it back so the next command can be typed straight away.
       window.setTimeout(() => {
         // Not when the command opened a dialog (the resume): that dialog should keep the focus.
         if (termRef.current === term && !document.querySelector('[role="dialog"][aria-modal="true"]')) term.focus();
@@ -187,7 +187,7 @@ export default function TerminalEasterEgg(data: TerminalData) {
 
     if (data.charCodeAt(0) === 27) return; // other escape sequences (arrow left/right, function keys)
 
-    // Typed characters and pasted text alike: keep printable characters, drop control characters and line breaks.
+    // Typed or pasted: keep printable characters, drop control characters and line breaks.
     const printable = Array.from(data)
       .filter((char) => char >= " " && char !== "\u007F")
       .join("");
@@ -196,7 +196,7 @@ export default function TerminalEasterEgg(data: TerminalData) {
     term.write(printable);
   }
 
-  // handleData is redefined every render (it closes over `shell`). The effect below creates the xterm.js Terminal once per open, so it calls through this ref instead of listing handleData as a dependency, which would tear the terminal down whenever the page data changed.
+  // handleData changes every render, so the once-per-open terminal effect calls it through this ref.
   const handleDataRef = useRef(handleData);
   const shellRef = useRef(shell);
   useEffect(() => {
@@ -210,7 +210,6 @@ export default function TerminalEasterEgg(data: TerminalData) {
     return () => window.removeEventListener("portfolio:open-terminal", onExternalOpen);
   }, []);
 
-  // Escape closes the panel, like every other overlay on the site.
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -251,7 +250,7 @@ export default function TerminalEasterEgg(data: TerminalData) {
         term.focus();
         setLoadFailed(false);
       } catch {
-        // The terminal library is downloaded on first open; a dropped connection should say so rather than leave an empty box.
+        // The terminal library downloads on first open; a dropped connection should say so, not leave an empty box.
         if (!disposed) setLoadFailed(true);
       }
     })();

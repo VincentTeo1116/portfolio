@@ -26,7 +26,7 @@ export async function replyToMeetingRequest(_prevState: ReplyState, formData: Fo
   if (!replyMessage) return { ok: false, error: "Write a reply before sending." };
   if (replyMessage.length > 5000) return { ok: false, error: "That reply is too long." };
 
-  // The recipient is read from the stored request, never from the form, so this can only ever answer a real enquiry.
+  // The recipient comes from the stored request, never the form, so this can only answer a real enquiry.
   const supabase = await createClient();
   const { data: request, error: lookupError } = await supabase
     .from("meeting_requests")
@@ -44,7 +44,7 @@ export async function replyToMeetingRequest(_prevState: ReplyState, formData: Fo
     ownerName: profile.name,
   });
 
-  // Only mark it "replied" if the email actually went out -- otherwise the admin would believe they responded when nothing was sent.
+  // Only mark it "replied" if the email really went out, so the admin isn't told a reply was sent when it wasn't.
   if (!result.sent) return { ok: false, error: result.error };
 
   const { error } = await supabase

@@ -1,13 +1,4 @@
-"""Tests each design idea on data from before the test year, so the test year stays untouched.
-
-Two validation windows are used, each with a model trained only on the days before it:
-  A  12 May - 11 Nov 2025   few public holidays
-  B  12 Nov 2024 - 11 May 2025   includes Chinese New Year and Hari Raya Puasa
-A change is kept in model.py's CONFIG only if it lowers the error in both (the capped-deviation and spike-dropping variants are a second round, added after the 19-20 Nov 2026 concert at Bukit Jalil. They passed here by a small margin but were neutral on the
-test year and worse the day after a station spike, so they stay off in model.py.) Results are written to results/experiments.json.
-
-Usage : python experiments.py [A|B]
-"""
+"""Tries design ideas on two validation windows before the test year; keep only what helps in both. Usage: python experiments.py [A|B]"""
 import json
 import sys
 

@@ -12,7 +12,7 @@ _LIST_ITEM = re.compile(r"^\s*(?:[-*]|\d+[.)])\s+(.+)$", re.MULTILINE)
 
 
 def search_text(question: str, history: list[dict[str, str]]) -> str:
-    """What to search for. A follow-up gets the thing it points at: the numbered item of the last answer, else the last question."""
+    """What to search for: a follow-up gets the numbered item it points at, else the last question."""
     if not history or not _FOLLOW_UP.search(question):
         return question
     answer = next((turn["content"] for turn in reversed(history) if turn["role"] == "assistant"), "")

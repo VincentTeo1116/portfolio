@@ -1,6 +1,4 @@
--- Updates the Rapid KL forecast project text to the second version of the model (cleaner usual level, calibrated ranges,
--- monthly retraining). Run once in the Supabase SQL editor. Only needed if 017 was run with the first version's numbers.
--- The "problem" and "contribution" text are left as they are.
+-- Moves the Rapid KL project text to model version 2. Only needed if 017 ran with the first version's numbers.
 
 update public.projects
 set impact = '4.2% average error on a year of unseen days; 33% less error than the usual-level baseline. Refreshed daily and retrained monthly.',

@@ -1,5 +1,4 @@
-"""Answer generation via Groq -- its free tier is much less likely to get rate-limited than
-Gemini's for a portfolio site. Embeddings still go through Gemini since Groq has no such endpoint."""
+"""Answer generation via Groq, whose free tier is less likely to get rate limited than Gemini's."""
 import json
 import logging
 import re
@@ -21,7 +20,7 @@ RETRY_DELAY_RANGE = (1.0, 6.0)  # seconds to wait before the one retry on a 429
 
 
 class BusyError(RuntimeError):
-    """Groq's rate limit is still hit after a retry -- the routes turn this into a friendly "try again" message."""
+    """Groq is still rate limited after a retry; the routes turn this into a friendly try-again message."""
 
 
 def _retry_delay(exc: RateLimitError) -> float:
@@ -84,7 +83,7 @@ _MEETING_INTENT_SYSTEM_PROMPT = (
 )
 
 
-# Cheap pre-check: most questions are plain "tell me about X", and skipping the model call for them saves a request per message and avoids false positives.
+# Cheap pre-check: most questions aren't meeting requests, so skipping the model call saves a request and false positives.
 _MAYBE_MEETING = re.compile(
     r"meet|schedul|connect|contact|reach|touch|e-?mail|call|phone|hire|hiring|recruit|collaborat|work with|talk|chat|message|interview|opportunit|appointment|available",
     re.IGNORECASE,
@@ -92,8 +91,7 @@ _MAYBE_MEETING = re.compile(
 
 
 def detect_meeting_intent(question: str) -> dict[str, Any] | None:
-    """Separate, focused tool-calling pass that checks for meeting/contact intent and drafts
-    whatever contact fields the visitor already gave. Returns None if no such intent is found."""
+    """A separate tool-calling pass that spots meeting or contact intent and drafts the fields; None if there's none."""
     if not _MAYBE_MEETING.search(question):
         return None
     response = _client.chat.completions.create(
@@ -117,12 +115,12 @@ def detect_meeting_intent(question: str) -> dict[str, Any] | None:
 
 
 def generate_answer(question: str, context: str, owner_name: str = "Vincent", facts: str = "", conversation: str = "") -> str:
-    """Generate a grounded answer as plain text (used by the evaluation, whose checks compare text)."""
+    """Plain-text answer, used by the evaluation, whose checks compare text."""
     return strip_markdown(generate_answer_formatted(question, context, owner_name, facts, conversation))
 
 
 def generate_answer_formatted(question: str, context: str, owner_name: str = "Vincent", facts: str = "", conversation: str = "") -> str:
-    """Generate a grounded answer from retrieved context (non-streaming), keeping the markdown the widget can show."""
+    """Non-streaming answer that keeps the markdown the widget can show."""
     prompt = build_prompt(question, context, owner_name, facts, conversation)
     response = _create_with_retry(
         model=Config.GROQ_CHAT_MODEL,
@@ -136,8 +134,7 @@ def generate_answer_formatted(question: str, context: str, owner_name: str = "Vi
 def generate_answer_stream(
     question: str, context: str, owner_name: str = "Vincent", facts: str = "", conversation: str = ""
 ) -> Iterator[str]:
-    """Yields raw text chunks as Groq produces them -- not markdown-stripped individually, since a
-    marker like "**" could land split across chunks. Caller should tidy_markdown() the final text."""
+    """Yields raw chunks; tidy_markdown() the final text, since a marker like "**" can land split across chunks."""
     prompt = build_prompt(question, context, owner_name, facts, conversation)
     stream = _create_with_retry(
         model=Config.GROQ_CHAT_MODEL,

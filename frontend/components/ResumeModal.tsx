@@ -6,9 +6,9 @@ import { motion } from "motion/react";
 import AnimatedArrow from "@/components/AnimatedArrow";
 
 const subscribe = () => () => {};
-// Browsers without a built-in PDF viewer (most Android browsers, some in-app browsers) show an empty frame instead of the document, so they get the open/download panel instead. Browsers that do not report the flag are assumed capable.
+// Browsers without a PDF viewer show an empty frame, so they get open/download links. No flag means capable.
 const canPreviewPdf = () => (navigator as Navigator & { pdfViewerEnabled?: boolean }).pdfViewerEnabled !== false;
-// If the frame has not reported a load by then, offer the direct links alongside it rather than leaving a blank box.
+// If the frame hasn't loaded by then, offer the direct links too instead of leaving a blank box.
 const SLOW_LOAD_MS = 6000;
 
 const ACTION_LINK = "text-xs font-medium text-indigo-600 dark:text-indigo-300 hover:underline";
@@ -60,7 +60,7 @@ export default function ResumeModal({ resumeUrl, onClose }: { resumeUrl: string;
     </div>
   );
 
-  // Rendered into <body>: the page sections use content-visibility, which would otherwise trap a fixed overlay inside its own section.
+  // Rendered into <body>: content-visibility on page sections would trap a fixed overlay inside its section.
   return createPortal(
     <motion.div
       initial={{ opacity: 0 }}
@@ -83,7 +83,7 @@ export default function ResumeModal({ resumeUrl, onClose }: { resumeUrl: string;
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
           <p className="text-sm font-semibold text-foreground">Resume</p>
           <div className="flex items-center gap-4">
-            {/* Always-visible escape hatches, so a visitor is never stuck with a frame that will not render. */}
+            {/* Always visible, so a visitor is never stuck with a frame that will not render. */}
             <a href={resumeUrl} download className={ACTION_LINK}>
               Download
             </a>

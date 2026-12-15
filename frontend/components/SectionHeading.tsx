@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { motion } from "motion/react";
 
-/** Eyebrow label with a gradient line that draws itself, a title that slides up out of a mask, and an optional description that fades in after. */
 export default function SectionHeading({
   eyebrow,
   title,
@@ -34,7 +33,7 @@ export default function SectionHeading({
       </div>
 
       {title && (
-        // The in-view trigger must sit on this unclipped wrapper: the text itself starts below the mask, where the browser never counts it as visible.
+        // In-view trigger must sit on this unclipped wrapper: the text starts below the mask and never counts as visible.
         <motion.div
           initial="hidden"
           whileInView="show"

@@ -1,19 +1,4 @@
-"""Step 1: download Rapid Rail daily ridership and condense it to one column per series.
-
-Source: "Daily Origin-Destination Ridership: Rapid Rail (KV)", data.gov.my (Prasarana / Ministry of Transport), CC BY 4.0.
-        One file per year at https://storage.data.gov.my/transportation/rail/rapidrail_<year>_daily.parquet, refreshed daily.
-        Each row is the number of trips from one station to another on one day. The portal also provides a
-        "to all stations" row per origin station, which is that station's entries for the day.
-
-Output: entries.parquet, indexed by date, one column per series:
-          ALL            every station (journeys started on the network)
-          LINE:<code>    stations whose code starts with that line prefix, e.g. LINE:KJ
-          <station>      one station, e.g. "KJ10: KLCC"
-        A journey is counted once, where it starts. These are station entries, not the operator's official line
-        ridership, which also counts passengers who transfer onto a line.
-
-Usage : python prepare.py            (downloads any missing or outdated year, then rebuilds entries.parquet)
-"""
+"""Step 1: download Rapid Rail daily ridership (data.gov.my, CC BY 4.0) into entries.parquet. Usage: python prepare.py"""
 import datetime as dt
 import urllib.request
 from pathlib import Path

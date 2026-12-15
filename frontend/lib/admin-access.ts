@@ -1,6 +1,6 @@
-// Who may use /admin. Kept free of server-only imports so proxy.ts can share it with the server actions.
+// Who may use /admin. No server-only imports here, so proxy.ts can share it with the server actions.
 
-// ADMIN_EMAILS is a comma-separated allow-list (server-only env var). Supabase's "authenticated" role means "has an account", which is not the same as "is the owner", so the app checks the address as well.
+// Supabase "authenticated" only means "has an account", so the email is checked against ADMIN_EMAILS too.
 export function adminEmails(): string[] {
   return (process.env.ADMIN_EMAILS ?? "")
     .split(",")
@@ -8,7 +8,7 @@ export function adminEmails(): string[] {
     .filter(Boolean);
 }
 
-// While ADMIN_EMAILS is unset, any signed-in account is accepted so a fresh deploy doesn't lock the owner out; the admin dashboard shows a warning until it is set.
+// With ADMIN_EMAILS unset any signed-in account gets in, so a fresh deploy doesn't lock the owner out.
 export function adminAllowListConfigured(): boolean {
   return adminEmails().length > 0;
 }

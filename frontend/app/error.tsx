@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-/** Shown when a page fails to render (for example the content database is briefly unreachable), instead of a blank framework error screen. */
+/** Shown when a page fails to render, e.g. the content database is briefly unreachable. */
 export default function PageError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error);
@@ -23,7 +23,7 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
         >
           Try again
         </button>
-        {/* A plain link on purpose: a full reload recovers from errors a client-side navigation would carry along. */}
+        {/* A plain link on purpose: a full reload clears errors that a client-side navigation would carry along. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a
           href="/"

@@ -11,12 +11,12 @@ export type CaseStudyKey = (typeof CASE_STUDY_SECTIONS)[number]["key"];
 export type ProjectCaseStudy = Partial<Record<CaseStudyKey, string>>;
 export const CASE_STUDY_MAX_LENGTH = 6000;
 
-/** True when at least one section has been written. Links labelled "Case study" are only shown when this holds, so they never lead to a page with nothing more to read. */
+/** "Case study" links only show when this is true, so they never lead to an empty page. */
 export function hasCaseStudy(caseStudy: ProjectCaseStudy | undefined | null): boolean {
   return !!caseStudy && CASE_STUDY_SECTIONS.some(({ key }) => !!caseStudy[key]?.trim());
 }
 
-/** Older databases and incomplete drafts remain valid; only known text fields are rendered. */
+/** Keeps only the known text fields, so older databases and half-written drafts still work. */
 export function normalizeCaseStudy(value: unknown): ProjectCaseStudy {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const record = value as Record<string, unknown>;

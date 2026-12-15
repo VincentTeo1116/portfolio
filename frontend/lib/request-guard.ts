@@ -14,7 +14,6 @@ export async function clientIp(): Promise<string> {
   );
 }
 
-// True when this visitor has used up their allowance for `name`.
 export async function tooManyRequests(name: string, max: number, windowMs: number): Promise<boolean> {
   return rateLimited(`${name}:${await clientIp()}`, max, windowMs);
 }

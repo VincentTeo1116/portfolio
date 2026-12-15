@@ -3,7 +3,6 @@
 import { useRef, type ReactNode } from "react";
 import { motion, useScroll, useSpring } from "motion/react";
 
-/** A vertical timeline whose gradient line draws itself as you scroll past it. */
 export function Timeline({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLOListElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 75%", "end 55%"] });
@@ -21,7 +20,6 @@ export function Timeline({ children, className = "" }: { children: ReactNode; cl
   );
 }
 
-/** One entry: slides in from the left, and its dot pops in with a spring. */
 export function TimelineItem({ children, index = 0 }: { children: ReactNode; index?: number }) {
   const delay = index * 0.08;
 

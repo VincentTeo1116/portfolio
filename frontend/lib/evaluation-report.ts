@@ -1,5 +1,4 @@
-// Manually reviewed snapshot from `python -m scripts.eval_retrieval` on 2026-10-27.
-// This measures retrieval rank before the chat route's similarity cutoff, not answer accuracy.
+// Reviewed snapshot from `python -m scripts.eval_retrieval`. It measures retrieval rank, not answer accuracy.
 export const evaluationReport = {
   date: "2026-10-27",
   questions: 20,

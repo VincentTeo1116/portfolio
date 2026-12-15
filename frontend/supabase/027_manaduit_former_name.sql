@@ -1,8 +1,4 @@
--- Says on the ManaDuit project that it used to be called VinExpenses, so people (and the chatbot) who know the old name can
--- still find it. Added to the short description and to the start of the case study. Safe to run twice: each sentence is added
--- only if the old name is not mentioned there yet.
---
--- After running this, press "Refresh site" on the /admin home page and "Sync chatbot now" on /admin/chatbot.
+-- Notes on the ManaDuit project that it used to be VinExpenses, so the old name still finds it. Safe to rerun.
 
 update public.projects
 set description = description || ' Formerly called VinExpenses; it was renamed ManaDuit when it was published at manaduit.com.'

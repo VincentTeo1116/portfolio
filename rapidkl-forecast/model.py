@@ -1,22 +1,4 @@
-"""Step 2: train and evaluate a daily ridership forecaster for the Rapid KL rail network, 1 to 28 days ahead.
-
-One pooled XGBoost model covers every series (the whole network, each line's stations, each station). It predicts how
-far a day will sit above or below that series' "usual" level for the weekday, on a log scale, so quiet and busy
-stations share one model and holiday effects are learned as percentages.
-
-Usual level = the median of the six most recent same weekdays that are known when the forecast is made.
-Every input is known on the forecast day (the "cutoff" = target day minus the horizon): the calendar of the target
-day (weekday, month, public holidays, Ramadan, festive windows) and the series' own history up to the cutoff.
-
-Split by target date, never at random:
-  train  1 Apr 2023 - 11 May 2025
-  valid 12 May 2025 - 11 Nov 2025   (used to choose the number of trees and the design)
-  test  12 Nov 2025 - 11 Nov 2026   (a full year, including Chinese New Year and Hari Raya; used once)
-Baselines, on the same rows: "last same weekday" and the usual level itself.
-
-Usage : python model.py            (reads entries.parquet; writes results/metrics.json, results/model.json, results/backtest.parquet)
-        python model.py --production   (after the evaluation: refit on all data for live forecasting -> results/model_production.json)
-"""
+"""Step 2: train and evaluate the Rapid KL ridership forecaster, 1 to 28 days ahead. Usage: python model.py [--production]"""
 import datetime as dt
 import json
 import sys
@@ -36,7 +18,7 @@ SEED = 42
 HORIZONS = [1, 2, 3, 5, 7, 10, 14, 21, 28]
 MAX_HORIZON = 28
 TRAIN_START, VALID_START, TEST_START = pd.Timestamp("2023-04-01"), pd.Timestamp("2025-05-12"), pd.Timestamp("2025-11-12")
-TEST_END = pd.Timestamp("2026-11-11")  # fixed, so the test year stays the same year when newer data arrives (it is only used for production fits)
+TEST_END = pd.Timestamp("2026-11-11")  # fixed, so the test year stays the same year when newer data arrives
 MIN_USUAL = 30  # series-days with a usual level below this are too small and noisy to score as percentages
 LINE_CODES = ["KJ", "AG", "SP", "KG", "PYL", "MR", "SA"]
 KIND_WEIGHT = {0: 20.0, 1: 5.0, 2: 1.0}  # network, line, station: there are 166 stations but one network, so balance them
@@ -49,19 +31,17 @@ BASE_FEATURES = [
 ]
 HOLIDAY_FEATURES = ["school_holiday", "holiday_type", "off_run", "last_year_school_holiday"]
 
-# Design switches. Each one was tried on the validation period (see experiments.py); the values here are the ones that were kept.
+# Design switches, each tried on the validation period (see experiments.py); these are the values that were kept.
 CONFIG = {
     "clean_usual": True,     # leave public holidays and disrupted days out of the "usual level"
     "rich_holidays": False,  # school holidays, the kind of holiday, and how long the break is (did not help consistently)
     "holiday_weight": 1.0,   # extra training weight for days in holiday periods
     "rain": False,           # same-day rainfall (tested as an upper bound; see experiments.py)
-    # The next two were tried after the 19-20 Nov 2026 concert at Bukit Jalil and are OFF. They helped slightly on both validation windows, but on the test year
-    # they were neutral overall (stations 6.7% -> 6.8%) and worse on the day after a Bukit Jalil spike: events there run on consecutive nights, so a spike
-    # yesterday really does predict one today, and capping it throws that signal away. See results/experiments.json.
+    # The next two are off: neutral on the test year and worse the day after a Bukit Jalil spike (see results/experiments.json).
     "clip_dev": None,        # cap on how far (log scale) a past day may sit from its usual level when used as a model input
     "drop_spikes": None,     # leave station days more than this far (log scale) above usual out of training
 }
-# Bump when the design changes in a way that makes older saved models unsuitable. Saved models carry it, and a model with another value is not used.
+# Bump when a design change makes older saved models unsuitable; a model saved with another value is not used.
 DESIGN = "v3"
 
 
@@ -69,9 +49,7 @@ def features() -> list[str]:
     return BASE_FEATURES + (HOLIDAY_FEATURES if CONFIG["rich_holidays"] else []) + (["rain_mm"] if CONFIG["rain"] else [])
 
 
-# Malaysian government school holidays for "Kumpulan B" states (Kuala Lumpur and Selangor), first and last day off.
-# Assembled from published KPM calendars as reported by secondary sources; a few edges may be a day or two out.
-# 2027 is not published yet: add it here when it is, or forecasts for January 2027 onward will treat those days as term time.
+# KL and Selangor school holidays (Kumpulan B). 2027 isn't published yet: add it, or 2027 days count as term time.
 SCHOOL_HOLIDAYS = [
     ("2022-12-10", "2023-01-02"), ("2023-02-18", "2023-03-19"), ("2023-04-22", "2023-04-30"), ("2023-05-27", "2023-06-04"),
     ("2023-08-26", "2023-09-03"), ("2023-12-16", "2024-01-01"), ("2024-02-10", "2024-03-10"), ("2024-05-25", "2024-06-02"),
@@ -153,11 +131,7 @@ def same_weekday_median(values: np.ndarray, weeks: int) -> np.ndarray:
 
 
 def history_arrays(values: np.ndarray, holiday: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
-    """usual[t] = median of recent same weekdays before day t; dev[t] = log difference of day t from usual[t].
-
-    Plain version: the six previous same weekdays. Clean version (CONFIG["clean_usual"]): public holidays and disrupted
-    days (under half the plain usual level, such as a station closure) are left out, looking back up to eight weeks, so
-    one odd day does not drag the "usual" level down for the following six weeks."""
+    """usual[t] is the median of recent same weekdays before t (clean version skips holidays and disrupted days); dev[t] is the log gap."""
     usual = same_weekday_median(values, 6)
     if CONFIG["clean_usual"] and holiday is not None:
         skip = (holiday[: len(values)] > 0)[:, None] | (values < 0.5 * usual)
@@ -176,7 +150,7 @@ def at(array: np.ndarray, index: np.ndarray) -> np.ndarray:
 
 
 def build(values: np.ndarray, cal: pd.DataFrame, meta: pd.DataFrame, targets: np.ndarray, horizon: int, keep_unknown_targets: bool = False) -> pd.DataFrame:
-    """One row per (target day, series) for one horizon. `values` is [day, series] and may be shorter than `cal` when forecasting the future."""
+    """One row per (target day, series) for one horizon; values may be shorter than cal when forecasting the future."""
     holiday = cal["public_holiday"].to_numpy()
     usual, dev = history_arrays(values, holiday)
     n_series = values.shape[1]
@@ -250,10 +224,7 @@ HORIZON_BUCKETS = (("1-7", 1, 7), ("8-28", 8, 28))  # the range is calibrated se
 
 
 def calibrate_range(model: xgb.Booster, held_out: pd.DataFrame) -> dict:
-    """Conformal correction: how much each end of the raw range must move so that 80% of held-out outcomes fall inside it,
-    separately for the network, lines and stations, for holiday periods and ordinary days, and for near (1-7 days) and far
-    (8-28 days) forecasts. The raw quantile model is too narrow, because it has seen the training days and is overconfident
-    about new ones. A group with fewer than 50 rows borrows the figure for all horizons."""
+    """Conformal correction: how far each end of the raw range must move so 80% of held-out outcomes fall inside it."""
     offsets = range_offsets(model, held_out)
     y = held_out["y"].to_numpy()
     miss = np.maximum(offsets[:, 0] - y, y - offsets[:, 1])  # how far outside the raw range the outcome fell (negative = inside)
@@ -310,8 +281,7 @@ PARAMS = dict(objective="reg:squarederror", tree_method="hist", max_depth=7, lea
 
 
 def training_rows(frame: pd.DataFrame) -> pd.DataFrame:
-    """Rows the model learns from. With CONFIG["drop_spikes"], station days far above their usual level (an event next to the station)
-    are left out: nothing in the calendar can explain them, and they would pull ordinary days up. Public holidays are kept."""
+    """Rows the model learns from; CONFIG["drop_spikes"] leaves out station days far above usual. Public holidays are kept."""
     limit = CONFIG["drop_spikes"]
     if not limit:
         return frame
@@ -334,12 +304,7 @@ def frames_for(values, cal, meta, days: np.ndarray) -> pd.DataFrame:
     return pd.concat([build(values, cal, meta, days, h) for h in HORIZONS], ignore_index=True)
 
 
-# --- Recent-miss nudge for the network forecast ---------------------------------------------------------------------------
-# The model's one-day-ahead errors for the whole network carry over for a day or two (lag-1 autocorrelation 0.47 on the test year):
-# demand sits a little above or below what the calendar and the six-week usual level imply. Shifting the first few days of the
-# network forecast by a share of the last week's median miss reduced their error on the test year; it did nothing for lines or
-# stations and hurt beyond about five days, so it is used for the network only. The weights are chosen on the validation period
-# (choose_weights), and the live site switches the nudge off when there are fewer than MISS_MIN_DAYS scored days to learn from.
+# Recent-miss nudge, network only: errors carry over a day or two, so the first days shift by a share of last week's median miss.
 SPIKE_RATIO, SPIKE_MIN = 1.8, 1500  # a station day this far above its forecast is an event (concert, match), not demand
 MISS_WINDOW, MISS_MIN_DAYS, MISS_CAP = 7, 4, 0.12
 MISS_HORIZONS = [1, 2, 3, 5, 7, 10]
@@ -353,19 +318,19 @@ def is_spike(actual, forecast):
 
 
 def recent_median(misses: dict, cutoff: pd.Timestamp, window: int, min_days: int) -> float | None:
-    """Median of the misses on the `window` days up to and including `cutoff`; None when fewer than `min_days` of them are known."""
+    """Median miss over the window days ending at cutoff; None when fewer than min_days of them are known."""
     known = [v for d, v in misses.items() if cutoff - pd.Timedelta(days=window) < d <= cutoff and np.isfinite(v)]
     return float(np.median(known)) if len(known) >= min_days else None
 
 
 def correction_weight(horizon: int, weights: dict) -> float:
-    """Weight for any horizon from the ones that were calibrated: straight lines between them, falling to zero four days after the last."""
+    """Weight for any horizon: straight lines between the calibrated ones, falling to zero four days after the last."""
     keys = sorted(int(k) for k in weights)
     return float(np.interp(horizon, keys + [keys[-1] + 4], [float(weights[str(k)]) for k in keys] + [0.0]))
 
 
 def network_misses(frame: pd.DataFrame) -> pd.Series:
-    """log(actual / forecast) of the network on each day from the one-day-ahead rows, with station events taken out of the actual."""
+    """Network log(actual / forecast) per day from the one-day-ahead rows, with station events taken out of the actual."""
     h1 = frame[frame["horizon"] == 1]
     net, stations = h1[h1["kind"] == 0].set_index("day_idx"), h1[h1["kind"] == 2]
     excess = (stations["actual"] - stations["model"]).where(is_spike(stations["actual"], stations["model"]), 0.0).groupby(stations["day_idx"]).sum()
@@ -400,8 +365,7 @@ def choose_weights(held_out: pd.DataFrame) -> tuple[dict, dict]:
 
 
 def week_bootstrap(fair: pd.DataFrame, special: pd.Series, reps: int = 2000) -> dict:
-    """95% ranges for the error figures, by resampling whole calendar weeks (days in one week share weather, holidays and events, so
-    they are not independent). Shows how much of a gap between the model and a baseline could be luck of the draw."""
+    """95% ranges for the error figures, resampling whole calendar weeks because days in one week aren't independent."""
     rng = np.random.default_rng(SEED)
     weeks, inverse = np.unique((fair["day_idx"] // 7).to_numpy(), return_inverse=True)
     draws = rng.integers(0, len(weeks), size=(reps, len(weeks)))
@@ -476,11 +440,11 @@ def evaluate() -> None:
         "byHorizon": {name: {str(h): block(fair[(fair["kind"] == k) & (fair["horizon"] == h)]) for h in HORIZONS} for name, k in kinds.items()},
         "byDayType": {name: {"holidayPeriods": block(fair[(fair["kind"] == k) & special]), "ordinaryDays": block(fair[(fair["kind"] == k) & ~special])} for name, k in kinds.items()},
     }
-    # How wide the error has been: 10th-90th percentile of actual / forecast, by series kind and how far ahead. Used as the forecast range.
+    # How wide the error has been (10th to 90th percentile of actual / forecast) by kind and horizon; used as the forecast range.
     ratio = np.log1p(fair["actual"]) - np.log1p(fair["model"])
     bucket = pd.cut(fair["horizon"], [0, 7, 14, 28], labels=["1-7", "8-14", "15-28"])
     metrics["intervals"] = {name: {str(b): [round(float(np.expm1(q)), 4) for q in ratio[(fair["kind"] == k) & (bucket == b)].quantile([0.1, 0.9])] for b in bucket.cat.categories} for name, k in kinds.items()}
-    # Is the range honest? About 80% of real outcomes should fall inside it. The fixed-width range is the old method, for comparison.
+    # About 80% of real outcomes should fall inside the range. The fixed-width range is the old method, for comparison.
     fixed = pd.DataFrame(index=fair.index, columns=["lo", "hi"], dtype=float)
     for name, k in kinds.items():
         for b in bucket.cat.categories:
@@ -494,7 +458,7 @@ def evaluate() -> None:
                      "quantileWidth": width(fair["low"], fair["high"], rows), "fixedWidth": width(fixed["lo"], fixed["hi"], rows)}
                for day, rows in (("all", fair["kind"] == k), ("holidayPeriods", (fair["kind"] == k) & special), ("ordinaryDays", (fair["kind"] == k) & ~special))}
         for name, k in kinds.items()}
-    # Recent-miss nudge on the untouched test year: the miss series comes from the model's own one-day-ahead forecasts, as on the live site.
+    # Nudge on the untouched test year, using the model's own one-day-ahead misses as the live site does.
     test_miss = network_misses(test)
     net_rows = fair[fair["kind"] == 0]
     test_detail = {}
@@ -531,7 +495,7 @@ def evaluate() -> None:
 
 
 def production() -> None:
-    """Refit on every day available, with the number of trees chosen during evaluation, for forecasting dates that have not happened yet."""
+    """Refit on every day available, with the tree count chosen during evaluation, to forecast future dates."""
     rounds = json.loads((OUT / "metrics.json").read_text(encoding="utf-8"))["model"]["trees"]
     entries, meta = load()
     values, days = entries.to_numpy(dtype=np.float32), entries.index

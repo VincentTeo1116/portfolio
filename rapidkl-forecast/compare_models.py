@@ -1,29 +1,4 @@
-"""Compares five machine-learning models on the Rapid KL ridership forecast, under identical conditions.
-
-All five are SUPERVISED REGRESSION models: each learns from past examples where the answer is known (inputs for a day ->
-how far that day sat above or below its usual level) and is then asked about days it has not seen.
-
-  xgboost        gradient-boosted trees (the model the site uses today)
-  lightgbm       gradient-boosted trees, a different and usually faster implementation
-  random_forest  many independent trees, averaged
-  ridge          a straight-line (linear) model: the simple yardstick
-  mlp            a small neural network
-
-The comparison is fair because every model gets:
-  - the same inputs (model.py's features), the same target (log deviation from the usual level) and the same weights
-  - the same split by date: train to 11 May 2025, validation to 11 Nov 2025, test on the following year
-  - its size or strength chosen on the VALIDATION period only, then one refit on train + validation, then ONE look at the test year
-
-How to pick the winner: rank by validation error (WAPE). The test numbers are the honest report for the chosen model; if you
-pick the model with the best test number instead, the test year is no longer unseen and its score flatters you.
-
-Install : pip install -r requirements-compare.txt
-Usage   : python compare_models.py                              all five (slow: see --sample)
-          python compare_models.py --models xgboost lightgbm    only these
-          python compare_models.py --sample 0.25                train on a quarter of the training rows (much faster, slightly worse)
-          python compare_models.py --quick                      a two-minute check that everything runs; the numbers mean nothing
-Output  : results/comparison.json and a table on screen. Earlier results in the file are kept, so models can be run one at a time.
-"""
+"""Compares five models on the same data and split; rank by validation WAPE, not test. Usage: python compare_models.py [--quick]"""
 import argparse
 import json
 import time
@@ -37,19 +12,14 @@ CATEGORICAL = ["dow", "month", "kind", "line", "horizon"]  # numbers that are re
 OUT_FILE = m.OUT / "comparison.json"
 
 
-# ----------------------------------------------------------------------------------------------------------------------
-# The five models. Each function takes the training rows and the validation rows, chooses its own size on validation,
-# and returns (settings it chose, a function that refits with those settings on any rows and returns a predictor).
-# A predictor takes rows and returns the predicted log deviation from the usual level.
-# ----------------------------------------------------------------------------------------------------------------------
+# Each model function picks its own size on validation and returns (settings, a refit function that gives a predictor).
 
 def xgboost_model(train: pd.DataFrame, valid: pd.DataFrame, quick: bool):
     import xgboost as xgb
 
     cols = m.features()
     matrix = lambda f: xgb.DMatrix(f[cols], label=f["y"], weight=f["weight"], feature_names=cols)
-    # Trees are added one at a time, each correcting the errors left by the ones before. Training stops when the
-    # validation error has not improved for 60 trees; that tree count is the setting carried forward.
+    # Stops when validation hasn't improved for 60 trees; that tree count is the setting carried forward.
     probe = xgb.train(m.PARAMS, matrix(train), num_boost_round=60 if quick else 3000, evals=[(matrix(valid), "valid")], early_stopping_rounds=60, verbose_eval=False)
     rounds = probe.best_iteration + 1
 
@@ -64,7 +34,7 @@ def lightgbm_model(train: pd.DataFrame, valid: pd.DataFrame, quick: bool):
     import lightgbm as lgb
 
     cols = m.features()
-    # Same idea as XGBoost, but trees grow leaf by leaf (num_leaves) instead of level by level. Settings mirror XGBoost's.
+    # Same idea as XGBoost, but trees grow leaf by leaf; the settings mirror XGBoost's.
     params = dict(objective="regression", learning_rate=0.05, num_leaves=127, min_child_samples=30, subsample=0.8, subsample_freq=1,
                   colsample_bytree=0.8, reg_lambda=2.0, random_state=m.SEED, n_jobs=4, verbose=-1)
     probe = lgb.LGBMRegressor(n_estimators=60 if quick else 3000, **params)
@@ -83,8 +53,7 @@ def random_forest_model(train: pd.DataFrame, valid: pd.DataFrame, quick: bool):
     from sklearn.ensemble import RandomForestRegressor
 
     cols = m.features()
-    # Each tree sees a random 20% of the rows and half of the inputs at each split, and the forest averages them.
-    # Trees do not correct each other, so more trees never hurt; the setting that matters is how small a leaf may get.
+    # More trees never hurt a forest, so the setting that matters is how small a leaf may get.
     def forest(leaf: int):
         return RandomForestRegressor(n_estimators=20 if quick else 200, min_samples_leaf=leaf, max_features=0.5, max_samples=0.2, n_jobs=-1, random_state=m.SEED)
 
@@ -103,8 +72,7 @@ def random_forest_model(train: pd.DataFrame, valid: pd.DataFrame, quick: bool):
 
 
 def preprocessing():
-    """Ridge and the neural network cannot use raw inputs the way trees can: labels become on/off columns, gaps are filled
-    (with a flag saying the value was missing), and every column is put on the same scale."""
+    """Ridge and the neural network need labels as on/off columns, gaps filled (with a missing flag) and one scale."""
     from sklearn.compose import ColumnTransformer
     from sklearn.impute import SimpleImputer
     from sklearn.pipeline import make_pipeline
@@ -122,8 +90,7 @@ def ridge_model(train: pd.DataFrame, valid: pd.DataFrame, quick: bool):
     from sklearn.pipeline import make_pipeline
 
     cols = m.features()
-    # A weighted sum of the inputs. It cannot learn "this only matters on a holiday" by itself, which is why it is the yardstick:
-    # a tree model that cannot beat it is not using its extra flexibility. alpha controls how strongly large weights are discouraged.
+    # Ridge is the yardstick: a tree model that can't beat a weighted sum isn't using its extra flexibility.
     build = lambda alpha: make_pipeline(preprocessing(), Ridge(alpha=alpha))
     best_alpha, best_error = None, np.inf
     for alpha in ([1.0] if quick else [0.1, 1.0, 10.0, 100.0]):
@@ -166,10 +133,6 @@ def mlp_model(train: pd.DataFrame, valid: pd.DataFrame, quick: bool):
 MODELS = {"xgboost": xgboost_model, "lightgbm": lightgbm_model, "random_forest": random_forest_model, "ridge": ridge_model, "mlp": mlp_model}
 
 
-# ----------------------------------------------------------------------------------------------------------------------
-# Scoring
-# ----------------------------------------------------------------------------------------------------------------------
-
 def to_entries(frame: pd.DataFrame, log_deviation: np.ndarray) -> np.ndarray:
     """Turns a predicted deviation back into a number of passengers."""
     return np.maximum(np.expm1(np.log1p(frame["usual"].to_numpy()) + log_deviation), 0)
@@ -181,16 +144,7 @@ def wape(frame: pd.DataFrame, predicted: np.ndarray) -> float:
 
 
 def score(frame: pd.DataFrame, predicted: np.ndarray) -> dict:
-    """WAPE is the ranking metric; the others are reported so the table can be read alongside other work.
-
-    WAPE  total absolute error / total ridership. A percentage, so the network (700,000 a day) and a small station (2,000 a day)
-          can be compared, and busy days count for more than quiet ones.
-    MAE   average error in passengers. Easy to explain, but only meaningful within one kind of series.
-    RMSE  like MAE, but large misses count much more. Read it next to MAE: a big gap means a few very bad days (holidays).
-    R2    share of the variation explained. It depends on what is pooled: across all stations together it is close to 1 for any
-          method, because station size explains almost everything, and within one series a handful of holiday days dominate it.
-          Useful as a sanity check, not for ranking.
-    """
+    """WAPE is the ranking metric; MAE, RMSE and R2 are there to read alongside other work, not for ranking."""
     actual = frame["actual"].to_numpy()
     error = predicted - actual
     return {
@@ -246,7 +200,7 @@ def main() -> None:
         try:
             settings, refit = MODELS[name](train, valid, args.quick)
             validation = report(valid, to_entries(valid, refit(train)(valid)))
-            final = refit(pd.concat([train, valid], ignore_index=True))  # the model that would go live: trained on everything before the test year
+            final = refit(pd.concat([train, valid], ignore_index=True))  # the model that would go live, trained on everything before the test year
             saved["models"][name] = {"settings": settings, "trainShare": share, "minutes": None, "validation": validation, "test": report(test, to_entries(test, final(test)))}
         except ImportError as error:
             print(f"{name}: skipped, {error}. Run: pip install -r requirements-compare.txt")

@@ -1,10 +1,4 @@
--- Migration 029 rewrote five project pages but left their "last changed" time at October, because a change made in the SQL editor
--- does not update it (only saving in /admin does). The sitemap shows that time to search engines, so they had no sign that the pages
--- are worth visiting again. This sets it to now for those five pages.
---
--- Run it once. Running it again only moves the time forward, which is harmless.
---
--- After running this, press "Refresh site" on the /admin home page.
+-- Bumps "last changed" on the five pages 029 rewrote; SQL editor changes don't update it, and the sitemap uses it.
 
 update public.projects
 set updated_at = now()

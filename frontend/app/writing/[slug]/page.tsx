@@ -8,7 +8,7 @@ import { articles, getArticle } from "@/lib/writing";
 import { absoluteUrl, contentMetadata, jsonLdString, pageTitle, SITE_URL } from "@/lib/seo";
 import { getProfile } from "@/lib/data";
 
-/** Turns [text](url) into links. Anything that is not an http(s) address or a path on this site stays as plain text. */
+/** Turns [text](url) into links; anything that isn't http(s) or a path on this site stays plain text. */
 function withLinks(text: string) {
   return text.split(/(\[[^\]]+\]\([^)\s]+\))/g).map((part, index) => {
     const match = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part);

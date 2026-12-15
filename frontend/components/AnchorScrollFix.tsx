@@ -2,9 +2,7 @@
 
 import { useEffect } from "react";
 
-// Sections below the fold are not laid out until they come near the screen (content-visibility in globals.css), so the browser
-// starts a jump to "#research" with guessed heights and can stop hundreds of pixels short the first time. Once the page has
-// come to rest, this checks where the target really is and finishes the jump.
+// Off-screen sections aren't laid out yet (content-visibility), so hash jumps stop short. This finishes them.
 const SETTLE_CHECK_MS = 100;
 const STILL_CHECKS = 3;
 const MAX_CORRECTIONS = 3;

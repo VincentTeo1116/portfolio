@@ -1,17 +1,4 @@
--- Gives five short project pages a search title that says what the project does. Until now their title in search results was only
--- the project name (for example "Care AI"), which tells a search engine nothing about the page. The search title is also the
--- large heading on the project's own page; the short name stays on the homepage card and in the projects list.
---
--- Also removes a sentence that appeared twice on two pages: the highlighted box already says where the project was built, and the
--- description opened with the same words.
---
--- Further down it adds a case study to each of the five pages (they had only a two-sentence description, too little for a search
--- engine to index), and corrects Snoopy Treasury's highlighted line and tags.
---
--- Safe to run twice: a title is only set where none has been entered yet, so a title you typed in /admin is never overwritten, and
--- the repeated sentence is only removed if the description still starts with it.
---
--- After running this, press "Refresh site" on the /admin home page and "Sync chatbot now" on /admin/chatbot.
+-- Gives five short project pages a descriptive search title and a case study. Safe to rerun; text typed in /admin wins.
 
 update public.projects as p
 set seo_title = t.title
@@ -32,8 +19,7 @@ update public.projects
 set description = regexp_replace(description, '^Built at UM Hackathon\.\s*', '')
 where slug = 'foodloop' and description like 'Built at UM Hackathon.%';
 
--- Case studies for the short project pages, written from the owner's own notes. A section is only added where the project has none
--- yet (text already entered in /admin wins), so this is also safe to run twice.
+-- A section is only added where the project has none yet, so text entered in /admin wins.
 
 update public.projects
 set case_study = jsonb_build_object(
@@ -112,9 +98,7 @@ set case_study = jsonb_build_object(
 ) || coalesce(case_study, '{}'::jsonb)
 where slug = 'snoopy-treasury';
 
--- Snoopy Treasury: the highlighted line claimed "up to 80%" of reconciliation time saved, which was an estimate and never measured,
--- so it now says what the app does. The tags are corrected too: the app runs on Streamlit, not Flask, and its agent is built with
--- LangGraph. Each change is skipped if it has already been made or if the text was edited in /admin since.
+-- Snoopy Treasury: "up to 80%" was never measured, and the app runs on Streamlit with LangGraph, not Flask.
 update public.projects
 set impact = 'Predicts hidden bank fees before invoicing and matches bank statement payments to invoices for Malaysian SMEs.'
 where slug = 'snoopy-treasury' and impact like '%80%';

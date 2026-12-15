@@ -1,21 +1,4 @@
-"""Step 2: train and evaluate an hourly traffic-volume forecaster for 1 to 14 days ahead.
-
-Every feature is something known on the day the forecast is made (the "cutoff" = target day minus the horizon):
-calendar facts about the target day, and that site's own history up to the cutoff. Nothing from the target day
-or after it is used, and the test month comes strictly after the training period.
-
-The model predicts how far each hour will deviate from that site's typical day, not the volume itself. A first version
-predicted the volume directly and lost to the "typical day" baseline on the test month;
-the typical day is already a strong forecast, so the model's job is to correct it using recent drift and the calendar.
-
-Train : targets from 22 Aug to 30 Sep 2026. The design and number of trees were chosen on 10-30 Sep (trained on 22 Aug-9 Sep).
-Test  : every day in October 2026, used once for the final numbers
-Compared with two baselines that need no model:
-  - "last week": the same hour on the same weekday in the latest week available at the cutoff
-  - "typical day": that site's average for the same hour and day type (weekday / Saturday / Sunday) up to the cutoff
-
-Usage : python train.py            (reads site_days.parquet, writes results/metrics.json, results/model.json, results/demo.json)
-"""
+"""Step 2: train and evaluate an hourly traffic forecaster, 1 to 14 days ahead, on deviation from the typical day. Usage: python train.py"""
 import datetime as dt
 import json
 from pathlib import Path
@@ -34,8 +17,7 @@ HORIZONS = [1, 2, 3, 5, 7, 10, 14]
 TEST_START = pd.Timestamp("2026-10-01")
 VALID_START = pd.Timestamp("2026-09-10")  # three weeks covering both school term and school holidays
 FIRST_TARGET = pd.Timestamp("2026-08-22")  # leaves 21 days of history for the longest lag
-# Victorian government school holidays (first and last day off). 2026 term 3 ended 18 Sep and term 4 started 5 Oct.
-# The later ranges are only used when forecasting future dates: check them against the published term dates each year.
+# Victorian school holidays (first and last day off). Check the later ranges against the published term dates each year.
 SCHOOL_HOLIDAYS = [
     ("2026-09-19", "2026-10-04"),
     ("2026-12-19", "2027-01-27"),
@@ -86,8 +68,7 @@ def calendar(days: pd.DatetimeIndex) -> dict[str, np.ndarray]:
 
 
 def expanding_typical(volumes: np.ndarray, day_type: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """typical[site, day, hour] = mean of that site's days up to and including `day` that share its day type... indexed by
-    (cutoff day, wanted day type) via the returned array of shape [3, site, day, hour]."""
+    """Running mean of each site's days per day type, shaped [3, site, day, hour] so it can be indexed by cutoff and type."""
     out = np.full((3, *volumes.shape), np.nan, dtype=np.float32)
     seen = np.zeros((3, *volumes.shape[:2]), dtype=np.float32)
     for t in range(3):
@@ -100,7 +81,7 @@ def expanding_typical(volumes: np.ndarray, day_type: np.ndarray) -> tuple[np.nda
 
 
 def build(volumes: np.ndarray, days: pd.DatetimeIndex, cal: dict, target_days: np.ndarray, horizon: int, keep_unknown_targets: bool = False) -> pd.DataFrame:
-    """One row per (site, target day, hour) for one horizon. Volumes are divided by the site's scale so busy and quiet sites are comparable."""
+    """One row per (site, target day, hour) for one horizon, with volumes divided by the site's scale."""
     n_sites = volumes.shape[0]
     weeks_back = -(-horizon // 7)  # the latest same-weekday that is on or before the cutoff
     cutoff = target_days - horizon
@@ -209,7 +190,7 @@ def main() -> None:
         "typical_day": scores(valid["actual"].to_numpy(), (valid["typical"] * valid["scale"]).to_numpy()),
     }
     print("validation (10-30 Sep):", valid_scores, "trees:", rounds)
-    # Refit on train + validation with the chosen number of trees, so the final model has seen everything before the test month.
+    # Refit on train plus validation so the final model has seen everything before the test month.
     both = pd.concat([frames["train"], frames["valid"]], ignore_index=True)
     model = xgb.train(params, xgb.DMatrix(both[FEATURES], label=both["y"], feature_names=FEATURES), num_boost_round=rounds)
     model.save_model(OUT / "model.json")
@@ -256,7 +237,7 @@ def main() -> None:
         "meanHourlyVolume": round(float(fair["actual"].mean()), 1),
     }
 
-    # Which inputs drive the forecast: mean absolute SHAP contribution on a sample of test rows (XGBoost computes these exactly for trees).
+    # Which inputs drive the forecast: mean absolute SHAP contribution on a sample of test rows.
     sample = fair.sample(min(20000, len(fair)), random_state=SEED)
     contributions = model.predict(xgb.DMatrix(sample[FEATURES], feature_names=FEATURES), pred_contribs=True)[:, :-1]
     importance = np.abs(contributions).mean(axis=0)

@@ -1,7 +1,7 @@
 import { hasCaseStudy } from "@/lib/project-case-study";
 import type { HackathonPhoto, Profile, Project, Publication, Testimonial, WorkExperience } from "@/lib/types";
 
-/** Everything the terminal can print. It all comes from the same database rows and article list as the page, so the terminal can never show older facts than the site does. */
+/** Comes from the same database rows and article list as the page, so the terminal never shows older facts. */
 export type TerminalData = {
   profile: Profile;
   projects: Project[];
@@ -82,7 +82,7 @@ const HELP: [string, string][] = [
   ["exit", "close this terminal"],
 ];
 
-/** Breaks text at spaces so words are never split across lines; `indent` is added to every line after the first. */
+/** Wraps at spaces so words are never split; `indent` goes on every line after the first. */
 export function wrap(text: string, width: number, indent = ""): string[] {
   const out: string[] = [];
   for (const paragraph of text.split(/\r?\n/)) {
@@ -111,7 +111,7 @@ const bullets = (detail: string, width: number) =>
     .filter(Boolean)
     .flatMap((line) => wrap(`- ${line}`, width, "  "));
 
-/** A dim label in a fixed column, with the value wrapped beside it. Colour codes are added after wrapping so they never count towards the width. */
+/** Colour codes are added after wrapping so they never count towards the width. */
 const LABEL_WIDTH = 9;
 function field(label: string, value: string, width: number, paintLabel = style.dim): string[] {
   return wrap(value, Math.max(width - LABEL_WIDTH, 16)).map((line, i) => (i === 0 ? paintLabel(label.padEnd(LABEL_WIDTH)) : " ".repeat(LABEL_WIDTH)) + line);

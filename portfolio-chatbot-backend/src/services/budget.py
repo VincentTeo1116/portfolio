@@ -1,16 +1,4 @@
-"""Daily spending limits for the things that cost quota or storage.
-
-The per-address limits in rate_limit.py stop one caller; they do nothing against many addresses at once. These are the caps that
-hold however many callers there are:
-
-  spend_question   one question that needs the model (up to two Groq calls and one embedding). Checked against the caller's own
-                   daily allowance and against a budget shared by everyone. Greetings and cached answers never reach it.
-  allow_db_write   one row in chat_logs or chat_feedback, against a shared daily cap, so logging cannot be used to fill the database.
-
-When a budget is used up the caller gets a polite message and no model call is made. If the counting itself ever fails, the
-question is allowed (and the error logged): a bug here should not take the chatbot away from real visitors, and the per-address
-limits and the providers' own quotas still apply.
-"""
+"""Daily caps that hold however many callers there are. If the counting itself fails, the question is allowed."""
 import logging
 import time
 from dataclasses import dataclass
@@ -36,7 +24,7 @@ class Verdict:
 
 
 def _warn(what: str, text: str, *args) -> None:
-    """At most one warning an hour per budget: during an attack every refused request would otherwise write a log line."""
+    """At most one warning an hour per budget, or an attack would write a log line for every refused request."""
     now = time.monotonic()
     if now - _last_warned.get(what, -_WARN_EVERY) >= _WARN_EVERY:
         _last_warned[what] = now
@@ -70,7 +58,7 @@ def spend_question(ip: str, now: float | None = None) -> Verdict:
 
 
 def allow_db_write(now: float | None = None) -> bool:
-    """True when one more log or feedback row may be written today. Refusing only skips the row; the visitor is not affected."""
+    """True when one more log or feedback row may be written today; refusing only skips the row."""
     try:
         wait, _ = rate_limit.take([(GLOBAL_DB_WRITES, Config.DAILY_LOG_ROWS, DAY)], now)
     except Exception:

@@ -14,7 +14,7 @@ export type RapidKlSeries = {
 
 type Accuracy = { model: number; usual: number; lastWeek: number; lastYear?: number; holidayModel: number; holidayUsual: number };
 
-/** One forecast that has since been checked against the real figure. Fields after `actual` only exist in files written by the newer pipeline. */
+/** Fields after `actual` only exist in files written by the newer pipeline. */
 export type TrackEntry = {
   date: string;
   madeOn: string;
@@ -36,9 +36,9 @@ export type RapidKlForecast = {
   series: RapidKlSeries[];
   track: TrackEntry[];
   trackLong?: TrackEntry[];
-  /** How the checked forecasts did, by how many days ahead they were made. `bias` is forecast / actual - 1 (negative = too low). */
+  /** Grouped by how many days ahead the forecast was made. `bias` is forecast / actual - 1 (negative = too low). */
   live?: { daysAhead: number; days: number; wape: number; bias: number; inRange: number | null }[];
-  /** The small shift applied to the first days of the network forecast, from the last week's misses. */
+  /** The small shift applied to the first days of the network forecast, from last week's misses. */
   adjustment?: { applied: boolean; reason?: string; medianMiss?: number; daysUsed?: number };
   design?: string;
   modelOrigin?: string;
@@ -46,7 +46,7 @@ export type RapidKlForecast = {
   source: string;
 };
 
-// Published every evening by .github/workflows/rapidkl-forecast.yml as a file on the repository's "forecast-data" release.
+// Published every evening by .github/workflows/rapidkl-forecast.yml on the "forecast-data" release.
 const REMOTE = process.env.RAPIDKL_FORECAST_URL || "https://github.com/VincentTeo1116/portfolio/releases/download/forecast-data/rapidkl-forecast.json";
 
 function looksValid(data: unknown): data is RapidKlForecast {
@@ -54,7 +54,7 @@ function looksValid(data: unknown): data is RapidKlForecast {
   return !!d && typeof d.dataThrough === "string" && Array.isArray(d.days) && d.days.length > 0 && Array.isArray(d.series) && d.series.some((s) => s.id === "ALL");
 }
 
-/** The newest forecast available: the daily published file when it can be fetched and is newer, otherwise the copy shipped with the site. */
+/** Uses the daily published file when it can be fetched and is newer, otherwise the copy shipped with the site. */
 export async function getRapidKlForecast(): Promise<RapidKlForecast> {
   const bundled = seed as RapidKlForecast;
   try {

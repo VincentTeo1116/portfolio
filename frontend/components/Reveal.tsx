@@ -25,7 +25,7 @@ export default function Reveal({
 
   return (
     <motion.div
-      // Fade and slide only: an animated blur filter is the most expensive effect to paint and kept finished blocks on their own layers.
+      // Fade and slide only: an animated blur is the most expensive effect to paint.
       initial={{ opacity: 0, x, y, scale: 0.97 }}
       whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.15 }}

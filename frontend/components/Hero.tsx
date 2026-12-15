@@ -11,7 +11,7 @@ import ShortcutKey from "@/components/ShortcutKey";
 import { openChat } from "@/lib/chat-widget";
 import type { Profile } from "@/lib/types";
 
-// Entrance animations are CSS (.enter-*, see globals.css) so they start at first paint instead of waiting for the JS bundle to hydrate; this just sets each element's start delay.
+// Entrance animations are CSS (.enter-* in globals.css) so they run before hydration; this sets each start delay.
 const delay = (seconds: number) => ({ "--enter-delay": `${seconds}s` }) as CSSProperties;
 
 // Scroll fade/lift thresholds assume desktop's side-by-side layout, so just skip them on mobile's stacked one.
@@ -27,7 +27,7 @@ function useIsDesktop() {
   return isDesktop;
 }
 
-// Which section each step of the data -> models -> software idea leads to.
+// Which section each step of the data, models, software idea leads to.
 const PIPELINE = [
   { stage: "Data", label: "Research", href: "#research" },
   { stage: "Models", label: "Model demos", href: "#model-demo" },
@@ -41,7 +41,7 @@ export default function Hero({ profile }: { profile: Profile }) {
   const springRotateY = useSpring(rotateY, { stiffness: 150, damping: 15 });
   const isDesktop = useIsDesktop();
 
-  // Scroll-linked parallax: the glow drifts slower than the page, the content eases up and fades.
+  // The glow drifts slower than the page; the content eases up and fades.
   const { scrollY } = useScroll();
   const glowY = useTransform(scrollY, [0, 700], [0, 200]);
   const contentY = useTransform(scrollY, [0, 500], [0, 80]);
@@ -63,7 +63,6 @@ export default function Hero({ profile }: { profile: Profile }) {
   return (
     <section id="top" className="relative isolate overflow-hidden pt-24 pb-14 sm:pt-40 sm:pb-28">
       <NeuralBackground />
-      {/* Background glow */}
       <motion.div aria-hidden="true" style={{ y: glowY }} className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -top-40 left-1/2 h-[560px] w-[560px] -translate-x-1/2 glow glow-indigo opacity-[var(--blob-opacity)]" />
       </motion.div>
@@ -83,7 +82,7 @@ export default function Hero({ profile }: { profile: Profile }) {
           <h1 className="text-3xl sm:text-6xl font-bold tracking-tight text-foreground leading-[1.05]">
             <SplitText text={`Hi, I'm ${profile.name}.`} label={`Hi, I'm ${profile.name}, an AI/ML developer in ${profile.location}.`} delay={0.15} />
             <span className="mt-2 block overflow-hidden pb-[0.15em] -mb-[0.15em] text-2xl leading-tight sm:text-4xl">
-              {/* Two layers on purpose: the outer one plays the one-off slide-in, the inner one keeps the looping gradient shimmer. Both set `animation`, so sharing an element made the slide repeat. */}
+              {/* Two layers on purpose: slide-in outside, looping shimmer inside. On one element the slide kept repeating. */}
               <span style={delay(0.4)} className="enter-word block">
                 <span className="block bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-transparent dark:from-indigo-300 dark:via-violet-300 dark:to-fuchsia-300">
                   {profile.tagline}
@@ -115,7 +114,7 @@ export default function Hero({ profile }: { profile: Profile }) {
                   Chat with my AI assistant <AnimatedArrow direction="down" />
                 </button>
               </MagneticButton>
-              {/* The resume is what a recruiter looks for first, so it sits here rather than only at the bottom of the page. Contact owns the one modal and listens for this event. */}
+              {/* Recruiters look for the resume first, so it's up here too. Contact owns the modal and listens for this event. */}
               {profile.contact.resumeUrl && (
                 <MagneticButton>
                   <button
@@ -137,7 +136,6 @@ export default function Hero({ profile }: { profile: Profile }) {
               </p>
             )}
 
-            {/* A shortcut row: the data -> models -> software idea, with each step a real link to the section that shows it. */}
             <nav aria-label="Jump to a section" style={delay(0.65)} className="enter-rise mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7">
               <ol className="flex flex-wrap items-center gap-2 text-text-subtle sm:gap-x-0 [&_.flow-arrow]:mx-1.5 [&_.flow-arrow]:w-8">
                 {PIPELINE.map((step, index) => (
@@ -149,7 +147,7 @@ export default function Hero({ profile }: { profile: Profile }) {
                       <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-text-subtle transition-colors group-hover:text-indigo-500 dark:group-hover:text-indigo-300">{step.stage}</span>
                       <span className="text-sm font-medium text-foreground">{step.label}</span>
                     </a>
-                    {/* On a phone the chips wrap, and an arrow left at the end of a line points at nothing, so the arrows are desktop only. */}
+                    {/* Chips wrap on phones and an arrow at a line end points at nothing, so arrows are desktop only. */}
                     {index < PIPELINE.length - 1 && <span className="hidden sm:inline-flex"><FlowArrow /></span>}
                   </li>
                 ))}
@@ -194,7 +192,6 @@ export default function Hero({ profile }: { profile: Profile }) {
         </div>
       </motion.div>
 
-      {/* Scroll cue */}
       <motion.div
         aria-hidden
         style={{ opacity: contentOpacity }}

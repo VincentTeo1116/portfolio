@@ -1,8 +1,5 @@
--- Adds the Rapid KL ridership forecasting project and its case study. Run once in the Supabase SQL editor (after 014).
--- Safe to rerun: if a project with this slug already exists, nothing is changed.
--- READ FIRST: the "contribution" text below is a neutral placeholder. Rewrite it to say what you did yourself before
--- running this, or edit it afterwards in /admin/projects.
--- The numbers come from rapidkl-forecast/results/metrics.json (run of 13 Nov 2026, second version of the model).
+-- Adds the Rapid KL ridership forecasting project and its case study. Safe to rerun: an existing slug is left alone.
+-- The "contribution" text is a neutral placeholder: rewrite it here or later in /admin/projects.
 
 insert into public.projects (slug, title, description, tags, links, featured, sort_order, role, impact, seo_title, seo_description, case_study)
 select

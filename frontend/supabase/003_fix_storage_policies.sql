@@ -1,6 +1,4 @@
--- Fixes uploads failing with "Bucket not found" even though the bucket exists: the Storage API returns that when an insert/update/delete on storage.objects is denied by RLS because the write policies are missing.
---
--- Safe to run any number of times: each policy is dropped first if present, then recreated, so this never errors on "already exists" and never duplicates a policy.
+-- Adds the missing Storage write policies; without them uploads fail with "Bucket not found". Safe to rerun.
 
 drop policy if exists "public read portfolio-content" on storage.objects;
 drop policy if exists "authenticated insert portfolio-content" on storage.objects;

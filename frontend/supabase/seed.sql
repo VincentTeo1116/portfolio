@@ -51,4 +51,4 @@ insert into public.projects (slug, title, description, tags, links, demo_video_u
 insert into public.research (slug, title, venue, authors, supervisor, doi, doi_url, description, sort_order) values
 ('xgboost-shap-passenger-flow', 'XGBoost with SHAP-based Explainable AI for Cross-Border Passenger Flow Forecasting in Hong Kong', 'IEEE ICOSAAS 2026', array['Vincent Teo','Jayden Foo','Elvan Sea','Lai Xiao Chun','Wong Yu En'], 'Ts. Dr. Maythem Kamal Abbas Al-Adilee', '10.1109/ICOSAAS68663.2026.11648824', 'https://doi.org/10.1109/ICOSAAS68663.2026.11648824', 'A published paper on forecasting cross-border passenger flow with XGBoost, with SHAP values layered on top to explain which features actually drive each prediction — turning a black-box gradient-boosted model into something transport planners can audit and trust.', 0);
 
--- Not included: images (upload via /admin; the site shows placeholders until then), hackathon photos, testimonials (submitted by visitors) and the Final Year Project section.
+-- Not included: images (upload via /admin), hackathon photos, testimonials and the Final Year Project section.

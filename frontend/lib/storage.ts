@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 const BUCKET = "portfolio-content";
 
-// Only these kinds of file may be uploaded. The extension is chosen here from the detected type, never taken from the uploaded filename, and the file's own first bytes are checked, so a renamed script or HTML page can't be stored in the public bucket.
+// The extension comes from the file's first bytes, never its name, so a renamed script or HTML page can't get in.
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const EXTENSIONS: Record<string, string> = {
   "image/jpeg": ".jpg",
@@ -28,7 +28,7 @@ function detectType(bytes: Uint8Array): string | null {
   return null;
 }
 
-// Returns the extension to store the file under, or throws a message safe to show the admin.
+// Throws a message that is safe to show the admin.
 export async function checkUpload(file: File, allow: "image" | "pdf"): Promise<string> {
   if (file.size === 0) throw new Error("No file provided.");
   if (file.size > MAX_UPLOAD_BYTES) throw new Error("That file is too large (10 MB maximum).");
@@ -38,9 +38,7 @@ export async function checkUpload(file: File, allow: "image" | "pdf"): Promise<s
   return EXTENSIONS[type];
 }
 
-// Uploads to {folder}/image-{n}-{random}.{ext}, n = highest existing + 1. Doesn't fill gaps from deleted images.
-// The random part gives every upload an address that was never used before. Without it, deleting an image and uploading a new
-// one reused the old address, and browsers, the file host and the image resizer kept showing the old picture for hours.
+// The random part gives each upload a fresh address; a reused one kept showing the old picture for hours.
 export async function uploadNextImage(
   supabase: SupabaseClient,
   folder: string,
@@ -65,7 +63,7 @@ export async function uploadNextImage(
   return { path, publicUrl: supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl };
 }
 
-// Uploads a PDF to {folder}/{name}.pdf, overwriting what's there -- for single-file cases like a resume, not a gallery.
+// Overwrites what's there: for single files like a resume, not a gallery.
 export async function uploadFixedPdf(
   supabase: SupabaseClient,
   folder: string,

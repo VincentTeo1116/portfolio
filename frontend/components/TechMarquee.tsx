@@ -1,4 +1,3 @@
-/** Endless, slowly scrolling strip of skills (pure CSS, pauses on hover). */
 export default function TechMarquee({ items }: { items: string[] }) {
   if (items.length === 0) return null;
   const row = [...items, ...items];

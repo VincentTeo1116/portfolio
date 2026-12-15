@@ -6,7 +6,7 @@ import { deleteProject, moveProject, setProjectStatus } from "./actions";
 import { AdminForm } from "@/components/admin/AdminFeedback";
 
 export default async function ProjectsListPage() {
-  // Every project, hidden ones included: the order below is the one that is kept in the database, whatever is hidden.
+  // Hidden projects are included, because the order kept in the database covers them too.
   const projects = await getAllProjects();
   const visible = projects.filter((p) => p.status !== "hidden").length;
 

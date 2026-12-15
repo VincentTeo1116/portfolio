@@ -1,4 +1,3 @@
-"""Pinecone index access for the portfolio knowledge base."""
 import logging
 from typing import Any
 
@@ -12,7 +11,7 @@ _pc = Pinecone(api_key=Config.PINECONE_API_KEY)
 
 
 def ensure_index() -> None:
-    """Create the index if it doesn't exist yet (safe to call on every startup)."""
+    """Safe to call on every startup."""
     existing = {idx["name"] for idx in _pc.list_indexes()}
     if Config.PINECONE_INDEX_NAME not in existing:
         logger.info("Creating Pinecone index %s", Config.PINECONE_INDEX_NAME)
@@ -38,7 +37,7 @@ def upsert_rows(vectors: list[dict[str, Any]]) -> int:
 
 
 def fetch_fingerprints(ids: list[str]) -> dict[str, str]:
-    """The content fingerprint stored with each vector that already exists. Ids that are new, or were stored before fingerprints, are left out."""
+    """Fingerprints of the vectors that already exist; new ids and ones stored before fingerprints are left out."""
     index = get_index()
     found: dict[str, str] = {}
     for start in range(0, len(ids), 100):  # the ids travel in the request address, so ask in small groups
@@ -59,7 +58,7 @@ def _ids_in(batch: Any) -> set[str]:
 
 
 def delete_missing_ids(keep_ids: set[str]) -> int:
-    """Removes vectors whose id is no longer in keep_ids, so Pinecone stays in sync with deleted rows."""
+    """Removes vectors whose id is not in keep_ids, so deleted rows leave Pinecone too."""
     index = get_index()
     existing_ids: set[str] = set()
     for batch in index.list(namespace=Config.PINECONE_NAMESPACE):

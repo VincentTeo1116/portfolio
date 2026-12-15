@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties } from "react";
 
-/** Each word slides up out of an invisible mask, one after another (CSS-driven, so it runs before hydration). */
+/** Words slide up one after another in pure CSS, so it runs before hydration. */
 export default function SplitText({
   text,
   label,
@@ -19,7 +19,7 @@ export default function SplitText({
 
   return (
     <span className={className}>
-      {/* aria-label isn't permitted on a bare span, so screen readers get the sentence as real text and the per-word animation spans are hidden from them. */}
+      {/* aria-label isn't allowed on a bare span, so screen readers get real text and the animated spans are hidden. */}
       <span className="sr-only">{label ?? text}</span>
       {words.map((word, i) => (
         <Fragment key={i}>

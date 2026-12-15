@@ -1,6 +1,4 @@
-"""Builds the chatbot's knowledge base straight from the portfolio's Supabase tables -- editing
-content in /admin is the only step needed to update what the chatbot knows. Turns each row into
-an FAQ-style {category, question, answer, tags} dict for kb_sync.sync_rows()."""
+"""Builds the knowledge base straight from the portfolio's Supabase tables, so editing in /admin is all it takes."""
 import logging
 from typing import Any
 
@@ -52,7 +50,7 @@ def _detail_text(detail: str) -> str:
 
 
 def _skill_names(items: list[Any]) -> list[str]:
-    # items can be plain strings (old rows) or {"name", "level"} dicts (new) -- same dual shape frontend's normalizeSkillItem() handles.
+    # items can be plain strings (old rows) or {name, level} dicts (new), same as the frontend's normalizeSkillItem().
     return [item if isinstance(item, str) else item.get("name", "") for item in items]
 
 
@@ -177,8 +175,7 @@ def _project_keywords(p: dict[str, Any]) -> str:
 def _project_rows(projects: list[dict[str, Any]]) -> list[dict[str, str]]:
     rows = []
     for p in projects:
-        # A hidden project must not be known to the chatbot either. The database already withholds it from this read; this keeps it out
-        # even if that ever changes. Rows from before the status column existed have no status and count as published.
+        # The database already hides these from this read; this keeps them out of the chatbot even if that ever changes.
         if p.get("status") == "hidden":
             continue
         links = [f"{link['label']}: {link['url']}" for link in (p.get("links") or []) if link.get("url")]
@@ -286,7 +283,7 @@ def _fyp_rows(fyp: dict[str, Any] | None, name: str) -> list[dict[str, str]]:
 
 
 def build_rows() -> list[dict[str, str]]:
-    """Fetch every content table and convert it into KB rows for sync_rows()."""
+    """Every content table, converted into KB rows for sync_rows()."""
     headers = {
         "apikey": Config.SUPABASE_ANON_KEY,
         "Authorization": f"Bearer {Config.SUPABASE_ANON_KEY}",

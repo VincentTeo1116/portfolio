@@ -14,7 +14,7 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
     return { error: "Email and password are required." };
   }
 
-  // A few attempts per 10 minutes per address, on top of whatever Supabase enforces itself.
+  // A few attempts per 10 minutes per address, on top of Supabase's own limits.
   if (await tooManyRequests("admin-login", 8, 10 * 60 * 1000)) return { error: RATE_LIMIT_MESSAGE };
   if (!(await passesHumanCheck(formData))) return { error: HUMAN_CHECK_MESSAGE };
 

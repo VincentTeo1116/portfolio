@@ -1,5 +1,4 @@
-"""Abuse limits: what one caller may do, what everyone together may spend in a day, and what is allowed into the feedback table.
-No test here reaches a model, the vector index or the database."""
+"""Abuse limits. No test here reaches a model, the vector index or the database."""
 import json
 import os
 import unittest
@@ -176,8 +175,6 @@ class EndpointTests(unittest.TestCase):
     def rate(self, ip="203.0.113.1", **body):
         return self.client.post("/api/chat/feedback", json=body, headers={"CF-Connecting-IP": ip})
 
-    # --- daily budgets ---
-
     def test_a_caller_over_their_daily_allowance_gets_a_polite_reply_and_no_model_call(self, meeting, retrieve, generate, log_chat, _fb):
         with patch.object(Config, "CALLER_DAILY_QUESTIONS", 2):
             first, second, third = (self.ask(f"What about project {i}?") for i in range(3))
@@ -260,8 +257,6 @@ class EndpointTests(unittest.TestCase):
         self.assertEqual(kinds, ["answer"] * 3)
         self.assertEqual(log_chat.call_count, 1)
 
-    # --- feedback ---
-
     def test_a_rating_is_stored_once_with_the_servers_own_copy_of_the_answer(self, _m, _r, _g, _log, log_feedback):
         token = self.ask("What did you build?").json()["feedback_token"]
         self.assertTrue(token)
@@ -302,7 +297,7 @@ class EndpointTests(unittest.TestCase):
         self.assertEqual(self.rate(ip="203.0.113.50", token="nope", rating="up").status_code, 200)
 
     def test_feedback_respects_the_daily_log_cap(self, _m, _r, _g, _log, log_feedback):
-        with patch.object(Config, "DAILY_LOG_ROWS", 0):  # 0 = no cap
+        with patch.object(Config, "DAILY_LOG_ROWS", 0):  # 0 means no cap
             tokens = [self.ask(f"Question number {i}?").json()["feedback_token"] for i in range(2)]
         with patch.object(Config, "DAILY_LOG_ROWS", 1):
             statuses = [self.rate(token=t, rating="up").json()["status"] for t in tokens]

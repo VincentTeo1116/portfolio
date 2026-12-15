@@ -1,8 +1,4 @@
--- Run in the Supabase SQL Editor after the earlier numbered migrations.
--- Adds optional, admin-editable case studies. Existing RLS policies continue to apply.
--- Starter text comes from the repository and existing project descriptions; it includes
--- no invented evaluation scores, adoption numbers, or personal contributions.
--- Only empty case studies for these exact slugs are filled; authored content is preserved.
+-- Adds optional case studies to projects. Only empty ones for these exact slugs get starter text.
 
 begin;
 

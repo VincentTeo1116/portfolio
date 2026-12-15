@@ -8,7 +8,7 @@ import { SITE_URL } from "@/lib/seo";
 import { approveTestimonial, deleteTestimonial, moveTestimonial } from "./actions";
 import { AdminForm } from "@/components/admin/AdminFeedback";
 
-// Queried directly with the authenticated client (not getTestimonials() from lib/data.ts, which is public-only and RLS-filtered to status="approved") so pending submissions are visible here for review.
+// Uses the signed-in client, not getTestimonials() (approved only), so pending submissions show up for review.
 export default async function TestimonialsListPage() {
   const supabase = await createClient();
   const { data } = await supabase.from("testimonials").select("*").order("sort_order");

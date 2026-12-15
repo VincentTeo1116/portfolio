@@ -33,7 +33,7 @@ function subscribe(onChange: () => void) {
   };
 }
 
-// Reads the visitor's analytics choice; the server render and first client render both see null, so there is no hydration mismatch.
+// The server and the first client render both see null, so there's no hydration mismatch.
 export function useConsent(): AnalyticsConsent {
   return useSyncExternalStore(subscribe, readConsent, () => null);
 }

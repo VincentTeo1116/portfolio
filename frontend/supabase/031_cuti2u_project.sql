@@ -1,15 +1,4 @@
--- Adds the cuti2u project (ILMUcode: Jom Bina hackathon, December 2026) with a full case study.
---
--- It is added as HIDDEN, so nothing appears on the site yet. Upload the cover image and screenshots in /admin, read the page through,
--- then switch its status to Published there.
---
--- Position: it becomes the 5th project, just before APMoodle; APMoodle and every project after it move down one place.
--- Marked Featured.
---
--- Safe to run twice: if a project with this address already exists, nothing is inserted and nothing is moved.
--- Facts are from the owner's notes and the public repository as of 10 Dec 2026. Test and data counts are the owner's figures.
---
--- After publishing in /admin, press "Sync chatbot now" on /admin/chatbot.
+-- Adds the cuti2u project as HIDDEN, in 5th place just before APMoodle. Publish it in /admin after adding images.
 
 do $do$
 declare

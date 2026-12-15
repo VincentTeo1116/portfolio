@@ -1,10 +1,7 @@
 name: Chatbot keep-awake
 
-# The chatbot backend's free hosting plan puts it to sleep after about 15 minutes without traffic, and the next visitor then
-# waits up to a minute for the first reply. This asks its health check every 10 minutes so it stays awake.
-# GitHub may run scheduled jobs a few minutes late, and pauses them after 60 days without a commit to this repository
-# (re-enable under Actions when that happens). If the ping is ever late, the chat widget still tells the visitor
-# that the assistant is waking up, so nothing breaks: the reply is just slower.
+# The backend's free host sleeps after about 15 idle minutes, so this pings its health check every 10.
+# GitHub pauses scheduled jobs after 60 days without a commit; re-enable under Actions when that happens.
 on:
   schedule:
     - cron: "*/10 * * * *"
@@ -26,7 +23,7 @@ jobs:
     steps:
       - name: Ask the health check
         run: |
-          # A sleeping service can take about a minute to answer, so allow that and try again once before failing.
+          # A sleeping service can take about a minute to answer, so wait for it and retry before failing.
           for attempt in 1 2 3; do
             status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --max-time 75 "$HEALTH_URL" || true)
             echo "Attempt $attempt: HTTP ${status:-none}"

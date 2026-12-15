@@ -1,9 +1,4 @@
-"""Scores retrieval against a fixed question set: does the right knowledge-base entry come back, and how high?
-
-Run from portfolio-chatbot-backend/:  python -m scripts.eval_retrieval
-Set PINECONE_NAMESPACE to evaluate a different namespace, and EVAL_RAW_QUERIES=1 to skip the name-stripping on queries.
-Each case is (question, field, substring): a result counts as a hit when that metadata field contains the substring.
-"""
+"""Scores retrieval on a fixed question set. Run from portfolio-chatbot-backend/: python -m scripts.eval_retrieval"""
 import os
 
 from src.services import retrieval

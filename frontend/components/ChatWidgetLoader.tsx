@@ -16,7 +16,7 @@ const WIDGET_SCRIPT_ID = "portfolio-chatbot-widget-script";
 const IDLE_TIMEOUT_MS = 4000;
 
 // Config must be set before the script runs, so we inject the tag ourselves instead of using next/script.
-// The script is not needed to read the page, so it waits until the browser is idle rather than competing with the page's own start-up. Asking for the chat earlier (any "chat" button) loads it immediately.
+// Waits for the browser to go idle so it doesn't slow page start-up; any "chat" button loads it right away.
 export default function ChatWidgetLoader({ profile }: { profile: Profile }) {
   useEffect(() => {
     let openWhenReady = false;
@@ -40,7 +40,7 @@ export default function ChatWidgetLoader({ profile }: { profile: Profile }) {
         if (openWhenReady) chatWidget()?.open?.();
         openWhenReady = false;
       };
-      // A failed download (offline, blocked) removes the tag so the next request for the chat tries again instead of doing nothing forever.
+      // Drop the tag on a failed download so the next request for the chat tries again.
       script.onerror = () => script.remove();
       document.body.appendChild(script);
     };

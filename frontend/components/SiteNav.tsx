@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 
-// The same menu on every page below the homepage, so a visitor (or a search engine) that lands on any one of them can reach all the others.
+// Same menu on every page below the homepage, so a visitor or search engine landing anywhere can reach the rest.
 const LINKS = [
   { href: "/projects", label: "Projects" },
   { href: "/ai-lab", label: "AI lab" },
@@ -10,8 +10,7 @@ const LINKS = [
   { href: "/services", label: "Services" },
 ];
 
-// Goes inside a wrapping flex header, after the page's "back" link. On a phone the theme switch sits beside the back link and the
-// links get the row below to themselves; from tablet width up everything is on one row with the switch last.
+// Goes in a wrapping flex header after the "back" link, so on phones the links drop to their own row.
 export default function SiteNav() {
   return (
     <>

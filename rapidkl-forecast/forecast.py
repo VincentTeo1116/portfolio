@@ -1,25 +1,4 @@
-"""Step 3: forecast the next 28 days and write the file the website reads.
-
-Run daily (see .github/workflows/rapidkl-forecast.yml):
-    python prepare.py          refresh the data
-    python forecast.py         write forecast.json
-
-forecast.json holds, for the network, every line and every station:
-  - the last 56 days of actual entries (context for the chart)
-  - a forecast for each of the next 28 days, with a likely range and the usual level for that weekday
-  - a track record: earlier forecasts compared with what then happened (carried over from the previous forecast.json),
-    one day ahead (`track`) and 7, 14 and 28 days ahead (`trackLong`), plus a `live` summary of how they did
-  - backtest summary numbers from results/metrics.json
-
-The network forecast for the first few days is nudged by how far the last week's forecasts missed (see `recent_miss`).
-The nudge is switched off whenever the evidence is thin, and every extra (track record, nudge) is optional: if one fails,
-the plain model forecast is still written.
-
-The model files come from results/ (trained when the design last changed). The monthly retraining job publishes newer
-ones; pass their folder with --models and they are used when they match the current feature list and design version.
-
-Usage : python forecast.py [--previous path/to/yesterdays/forecast.json] [--out path] [--models folder] [--max-age-days n]
-"""
+"""Step 3: forecast the next 28 days and write forecast.json for the website. Usage: python forecast.py [--previous path] [--out path] [--models folder]"""
 import argparse
 import datetime as dt
 import json
@@ -53,7 +32,7 @@ def label(series: str) -> str:
 
 
 def load_model(name: str, folder: str | None) -> tuple[xgb.Booster, str]:
-    """The retrained copy in `folder` when it exists and matches today's feature list and design version, otherwise the copy in results/."""
+    """The retrained copy in folder if it matches the feature list and design version, else the copy in results/."""
     for path, origin in ((Path(folder) / name if folder else None, "retrained"), (m.OUT / name, "repository")):
         if path is None or not path.exists():
             continue
@@ -98,10 +77,7 @@ def archive_update(previous: dict) -> dict:
 
 
 def score_previous(previous: dict, entries: pd.DataFrame, track: list[dict]) -> list[dict]:
-    """Adds, for each newly published actual day, the network forecast that was on the site, and what the station forecasts say about the miss.
-
-    `rawForecast` is the model's own number before the recent-miss nudge, so the nudge never learns from itself.
-    `adjActual` is the actual with station-level events (see model.is_spike) taken out: a concert should not look like a new demand level."""
+    """Scores the site's forecast for each new actual day. rawForecast is pre-nudge, so the nudge never learns from itself."""
     scored = {t["date"] for t in track}
     network = next((s for s in previous.get("series", []) if s["id"] == "ALL"), None)
     if not network:
@@ -146,10 +122,7 @@ def score_long(archive: dict, entries: pd.DataFrame, long_track: list[dict]) -> 
 
 
 def recent_miss(track: list[dict], data_through: str, config: dict | None) -> dict:
-    """How far the model's own one-day-ahead forecasts missed over the last week, in log terms (positive = the real figure was higher).
-
-    Calibrated in model.py on the validation year: it helps the network a little for the first few days ahead and does nothing for
-    lines or stations, so it is only ever applied to the network. Returns {"applied": False, "reason": ...} when there is nothing to apply."""
+    """Median one-day-ahead miss over the last week, in log terms (positive means the real figure was higher). Network only."""
     if not config or not config.get("weights"):
         return {"applied": False, "reason": "no calibration in metrics.json"}
     cutoff = pd.Timestamp(data_through)
@@ -168,7 +141,7 @@ def recent_miss(track: list[dict], data_through: str, config: dict | None) -> di
 
 
 def live_summary(track: list[dict], long_track: list[dict]) -> list[dict]:
-    """Error, bias and how often the real figure fell inside the range, by how far ahead the forecast was made, over the latest scored days."""
+    """Error, bias and range coverage by how far ahead the forecast was made, over the latest scored days."""
     groups = {1: [t for t in track if t["daysAhead"] == 1]}
     for h in LONG_HORIZONS:
         groups[h] = [t for t in long_track if t["daysAhead"] == h]
@@ -244,7 +217,7 @@ def main() -> None:
     frame["forecast"] = m.predict(booster, frame)
     frame["low"], frame["high"] = m.predict_range(range_booster, frame, frame["forecast"].to_numpy(), metrics["rangeCorrection"])
 
-    # Track record and the recent-miss nudge. Both are extras: if either fails the plain model forecast is still published.
+    # Track record and nudge are extras: if either fails, the plain model forecast is still published.
     previous = read_previous(Path(args.previous))
     track, long_track, archive = previous.get("track", []), previous.get("trackLong", []), previous.get("archive") or {}
     adjustment = {"applied": False, "reason": "not computed"}

@@ -1,9 +1,4 @@
-"""Logs each chat question to Supabase for the admin to review (see supabase/004_chat_logs.sql).
-Pure telemetry -- wrapped so a failure here can only ever log a warning, never break the chat response.
-
-Which key writes the rows: the private SUPABASE_SERVICE_ROLE_KEY when it is set, so the two tables need no public insert rule
-(see supabase/025_close_public_chat_inserts.sql). Without it, or if Supabase rejects it as a wrong key, the public key is used,
-which only works while the public insert rule still exists. The private key is used for these two inserts and nothing else."""
+"""Logs chats to Supabase for the admin. Telemetry only: a failure here warns and never breaks the chat response."""
 import logging
 
 import httpx
@@ -12,7 +7,7 @@ from src.config import Config
 
 logger = logging.getLogger(__name__)
 
-# What Supabase answers when the key itself is not accepted (as opposed to a bad row or a network problem).
+# What Supabase answers when the key itself is refused, not a bad row or a network problem.
 _KEY_REJECTED = (401, 403)
 _warned_about_key = False
 
@@ -46,8 +41,7 @@ def _insert(table: str, row: dict) -> None:
             if response.status_code not in _KEY_REJECTED or not public:
                 response.raise_for_status()
                 return
-            # The private key was refused (mistyped, or rotated in Supabase). Say so once, then try the public key so logging
-            # keeps working where the public insert rule is still in place.
+            # The private key was refused (mistyped or rotated): warn once, then fall back to the public key.
             if not _warned_about_key:
                 _warned_about_key = True
                 logger.warning(
@@ -56,8 +50,7 @@ def _insert(table: str, row: dict) -> None:
                 )
         _post(table, public, row).raise_for_status()
     except Exception as exc:
-        # Likely the migration hasn't run yet, a network hiccup, or no key that is allowed to write. Only the kind of error is
-        # logged, never the request itself, so a key can never end up in the logs.
+        # Only the kind of error is logged, never the request itself, so a key can't end up in the logs.
         logger.warning("%s insert failed (non-fatal): %s", table, _describe(exc))
 
 
@@ -86,5 +79,5 @@ def log_chat(
 
 
 def log_feedback(question: str, answer: str, rating: str, matched: bool) -> None:
-    """Stores a visitor's thumbs up/down on an answer (see supabase/012_chat_feedback.sql). Telemetry only, so it never raises."""
+    """Stores a visitor's thumbs up/down (see supabase/012_chat_feedback.sql). Telemetry only, so it never raises."""
     _insert("chat_feedback", {"question": question[:500], "answer": answer[:2000], "rating": rating, "matched": matched})

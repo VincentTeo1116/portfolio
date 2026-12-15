@@ -157,8 +157,7 @@
   50% { opacity: 0.35; }
 }
 
-/* The launcher's dot sits as a small badge on the button itself, visible before the
-   panel is ever opened. */
+/* The launcher's dot sits as a small badge on the button, visible before the panel is ever opened. */
 .pcw-launcher .pcw-status-dot {
   position: absolute;
   top: 6px;
@@ -204,7 +203,6 @@
   color: var(--pcw-fg);
   border-bottom-left-radius: 4px;
 }
-/* ---- Formatted answers: paragraphs, emphasis, lists, code and tables inside a bot bubble ---- */
 .pcw-msg-bot {
   white-space: normal;
 }

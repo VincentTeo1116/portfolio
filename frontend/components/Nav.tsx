@@ -7,7 +7,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import MagneticButton from "@/components/MagneticButton";
 import ShortcutKey from "@/components/ShortcutKey";
 
-// In page order. "Contact" is left out of the desktop row because the "Get in touch" button beside it goes to the same place.
+// In page order. "Contact" is left out on desktop because the "Get in touch" button goes to the same place.
 const LINKS = [
   { href: "#about", label: "About" },
   { href: "#projects", label: "Projects" },
@@ -36,7 +36,7 @@ export default function Nav({ profile }: { profile: Profile }) {
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
   const [activeHref, setActiveHref] = useState<string | null>(null);
 
-  // Highlights the link for the section currently crossing the middle of the screen, so visitors always know where they are on a long page.
+  // Highlights the link for the section crossing the middle of the screen.
   useEffect(() => {
     const sections = LINKS.map((l) => document.getElementById(l.href.slice(1))).filter((el): el is HTMLElement => !!el);
     if (!sections.length) return;
@@ -53,7 +53,7 @@ export default function Nav({ profile }: { profile: Profile }) {
     return () => observer.disconnect();
   }, []);
 
-  // An open phone menu closes on Escape, and when the window grows into the desktop layout where the menu no longer exists.
+  // The phone menu closes on Escape, and when the window grows into the desktop layout.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -76,7 +76,7 @@ export default function Nav({ profile }: { profile: Profile }) {
       setScrolled(window.scrollY > 8);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    // The first check waits a moment: reading the scroll position during start-up forces an early layout of the whole page. It only matters when a reload restores a scrolled position.
+    // The first check waits a moment: reading scroll position during start-up forces an early layout of the page.
     const settle = window.setTimeout(onScroll, 1200);
     return () => {
       window.removeEventListener("scroll", onScroll);
@@ -98,7 +98,7 @@ export default function Nav({ profile }: { profile: Profile }) {
         />
       </div>
 
-      {/* Three columns: the side columns share the leftover width equally, so the links sit in the exact centre whatever the name or buttons measure. */}
+      {/* Three columns: the sides share the leftover width equally, so the links sit dead centre. */}
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
         <a href="#top" className="justify-self-start font-semibold text-foreground tracking-tight transition-transform hover:scale-105">
           {profile.name}

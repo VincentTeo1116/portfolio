@@ -1,7 +1,6 @@
 name: Rapid KL forecast
 
-# Every evening (Malaysia time) this refreshes the ridership data, forecasts the next 28 days with the trained model and
-# publishes the result as a file on the "forecast-data" release. The website reads that file, so no commit or redeploy is needed.
+# Publishes a 28-day forecast file to the "forecast-data" release every evening; the site reads it, so no redeploy.
 on:
   schedule:
     - cron: "30 15 * * *" # 23:30 Malaysia time, after data.gov.my's daily update
@@ -32,18 +31,17 @@ jobs:
           cache-dependency-path: rapidkl-forecast/requirements.txt
       - run: pip install -r requirements.txt
       - name: Fetch yesterday's forecast (for the track record and the recent-miss nudge)
-        # A missing or damaged file is not fatal: forecast.py then starts the track record again and switches the nudge off.
+        # A missing or damaged file is fine: forecast.py restarts the track record and switches the nudge off.
         run: gh release download forecast-data --pattern rapidkl-forecast.json --dir . --clobber || echo "no previous forecast yet"
       - name: Fetch the newest retrained model (published monthly by the retrain workflow)
-        # forecast.py skips a retrained model whose feature list or design version differs from this code and uses the repository copy instead.
+        # forecast.py skips a retrained model that doesn't match this code's features or design, and uses the repo copy.
         run: gh release download forecast-data --pattern "model_production*.json" --dir retrained --clobber || echo "no retrained model yet, using the repository copy"
       - name: Refresh the data
         run: python prepare.py
       - name: Keep a copy of yesterday's file, in case today's turns out to be wrong
         run: if [ -f rapidkl-forecast.json ]; then cp rapidkl-forecast.json rapidkl-forecast-backup.json; fi
       - name: Forecast the next 28 days
-        # forecast.py checks its own output (28 days, no gaps or negatives, forecast inside its range, current data) and stops without writing if it fails,
-        # so a bad run leaves the last good file on the release and the site keeps serving it.
+        # forecast.py checks its own output and writes nothing if it fails, so the site keeps the last good file.
         run: python forecast.py --models retrained --previous rapidkl-forecast.json --out rapidkl-forecast.json
       - name: Check the file that will be published
         run: |

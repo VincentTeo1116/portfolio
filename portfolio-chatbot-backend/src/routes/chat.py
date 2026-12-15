@@ -24,7 +24,7 @@ _cache: TTLCache = TTLCache(maxsize=Config.CACHE_SIZE, ttl=Config.CACHE_TTL)
 
 
 def clear_cache() -> None:
-    """Drop cached answers -- called after a KB sync so visitors never get stale replies."""
+    """Called after a KB sync so visitors never get stale replies."""
     _cache.clear()
     catalogue.clear()
 
@@ -35,15 +35,14 @@ class Turn(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    # min_length=1 so a short "Hi" isn't rejected like it used to be; strip_whitespace still catches blank input.
+    # min_length=1 so a short "Hi" isn't rejected; strip_whitespace still catches blank input.
     question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
     # The last few messages, so a follow-up can be understood. Nothing is kept on the server between questions.
     history: Annotated[list[Turn], Field(max_length=conversation.MAX_TURNS)] = []
 
 
 class FeedbackRequest(BaseModel):
-    # The ticket that came with the answer (see feedback_tokens.py). The question and answer are looked up from it on the server;
-    # older widgets also send their own copies of those, which are accepted and ignored.
+    # The ticket that came with the answer (see feedback_tokens.py); the server looks up the question and answer from it.
     token: Annotated[str, StringConstraints(max_length=feedback_tokens.MAX_TOKEN_LENGTH)] | None = None
     rating: Literal["up", "down"]
 
@@ -72,8 +71,7 @@ class ChatResponse(BaseModel):
     cache_hit: bool
     latency_ms: int
     meeting_prefill: MeetingPrefill | None = None
-    # "smalltalk" marks a canned greeting/thanks reply: nothing was searched, so the widget shows no sources or feedback controls for it.
-    # "limit" marks a polite refusal because a daily limit was reached: no model was called and there is nothing to rate either.
+    # "smalltalk" is a canned greeting and "limit" a daily-limit refusal; the widget shows no sources or feedback for either.
     kind: str = "answer"
     # Present on real answers only: the one-time ticket the widget sends back with a thumbs up or down.
     feedback_token: str | None = None
@@ -92,7 +90,7 @@ def _build_context(matches: list[dict]) -> str:
 
 
 def _retrieve(question: str) -> list[dict]:
-    """Embed the question and return the Pinecone matches that clear MIN_SCORE."""
+    """Returns only the Pinecone matches that clear MIN_SCORE."""
     return [m for m in retrieval.search(question) if m["score"] >= Config.MIN_SCORE]
 
 
@@ -103,7 +101,7 @@ def _snippet(text: str, limit: int = 240) -> str:
     return text[:limit].rsplit(" ", 1)[0].rstrip(",;:") + "…"
 
 
-# Only entries about as relevant as the best one are shown as sources, so a weak 0.55 match doesn't pose as support.
+# Only entries about as relevant as the best one count as sources, so a weak match doesn't pose as support.
 SOURCE_SCORE_WINDOW = 0.08
 MAX_SOURCES = 3
 
@@ -135,7 +133,7 @@ def _sources_from_matches(matches: list[dict]) -> list[dict]:
 
 
 def _highlight_terms(matches: list[dict]) -> list[str]:
-    """Names worth bolding in the answer: the matched entries' titles and tags (project names, tools)."""
+    """Names worth bolding in the answer: the matched entries' titles and tags."""
     terms: list[str] = []
     for m in matches:
         meta = m["metadata"]
@@ -177,12 +175,11 @@ def _log_feedback(*args) -> None:
         log_feedback(*args)
 
 
-# Every request counts here, cached or not: a burst allowance plus an hourly cap per caller. What a question may *spend* is
-# limited separately, per caller and for everyone together, by budget.spend_question just before the first model call.
+# Every request counts here, cached or not; what a question may spend is capped separately by budget.spend_question.
 chat_limit = limiter("chat", (Config.CHAT_PER_MINUTE, 60), (Config.CHAT_PER_HOUR, 3600))
 
 
-# Plain def (not async): the model and search calls block, so FastAPI runs this in a worker thread instead of stalling the event loop.
+# Plain def, not async: the model and search calls block, so FastAPI runs this in a worker thread.
 @router.post("", response_model=ChatResponse, dependencies=[Depends(chat_limit)])
 def chat(payload: ChatRequest, request: Request, background_tasks: BackgroundTasks) -> ChatResponse:
     start = time.monotonic()
@@ -196,9 +193,7 @@ def chat(payload: ChatRequest, request: Request, background_tasks: BackgroundTas
         background_tasks.add_task(_log_chat, clean_question, greeting, False, None, False, latency_ms)
         return ChatResponse(answer=greeting, sources=[], cache_hit=False, latency_ms=latency_ms, kind="smalltalk")
 
-    # A saved answer costs nothing, so it is served before anything that calls a model, and still works when the daily budget is
-    # used up. Meeting requests are never saved (see below), so a cached question is by definition not one.
-    # An answer to a follow-up depends on the conversation, so it is neither served from nor saved to the cache.
+    # A cached answer is free, so it comes before any model call. Follow-ups depend on the chat, so they skip the cache.
     history = [turn.model_dump() for turn in payload.history]
     if not history and cache_key in _cache:
         cached = _cache[cache_key]
@@ -211,17 +206,12 @@ def chat(payload: ChatRequest, request: Request, background_tasks: BackgroundTas
             feedback_token=feedback_tokens.issue(clean_question, cached["plain"], bool(cached["sources"])),
         )
 
-    # From here on the question costs model calls. Refused politely, with no model call and no log row, once the caller's or the
-    # site's daily allowance is used up.
+    # From here the question costs model calls, so it's refused politely once a daily allowance is used up.
     verdict = budget.spend_question(client_ip(request))
     if not verdict.allowed:
         return ChatResponse(answer=verdict.message, sources=[], cache_hit=False, latency_ms=elapsed(), kind="limit")
 
-    # Checked before the normal answer and short-circuits it -- a meeting request gets the
-    # one confirmation message, never also the normal grounded (and often unhelpful, "I can't
-    # schedule that") answer. Never cached either: the drafted fields are specific to this
-    # visitor's own wording, so two different people phrasing it the same way shouldn't reuse
-    # each other's prefill.
+    # A meeting request gets only the confirmation message, and is never cached: the drafted fields are that visitor's own.
     meeting_prefill = _detect_meeting_prefill(clean_question)
     if meeting_prefill is not None:
         latency_ms = elapsed()
@@ -255,9 +245,7 @@ def chat(payload: ChatRequest, request: Request, background_tasks: BackgroundTas
 
 
 def _stream_chat(question: str, ip: str = "unknown", history: list[dict[str, str]] | None = None) -> Iterator[str]:
-    # Stage events describe completed/started backend operations, not model reasoning.
-    # "chunk" lines stream text; "done" contains the canonical answer, tidied to the markdown the widget renders.
-    # Plain def, not async: the Gemini call blocks, so Starlette runs this in a worker thread.
+    # Stage events describe backend steps, not model reasoning; "done" carries the final answer, tidied for the widget.
     start = time.monotonic()
     cache_key = question.lower()
     yield json.dumps({"type": "status", "stage": "checking_request"}) + "\n"
@@ -272,8 +260,7 @@ def _stream_chat(question: str, ip: str = "unknown", history: list[dict[str, str
         _log_chat(question, greeting, False, None, False, latency_ms)
         return
 
-    # Same order as the non-streaming endpoint: a saved answer is free and comes first; anything after it costs model calls and
-    # must fit the daily budget; a meeting request then short-circuits straight to the one confirmation line.
+    # Same order as the non-streaming endpoint: cache first, then the daily budget, then the meeting short-circuit.
     history = history or []
     if not history and cache_key in _cache:
         yield json.dumps({"type": "status", "stage": "loading_saved_answer"}) + "\n"
@@ -353,11 +340,7 @@ feedback_limit = limiter("feedback", (5, 60), (20, 3600), (40, 86400))
 
 @router.post("/feedback", dependencies=[Depends(feedback_limit)])
 def chat_feedback(payload: FeedbackRequest, background_tasks: BackgroundTasks) -> dict[str, str]:
-    """Thumbs up/down from the widget; stored for the admin to review in /admin/chatbot.
-
-    Only a rating that carries the one-time ticket of an answer this server gave is stored, with the server's own copy of the
-    question and answer. Anything else (no ticket, an unknown, expired or reused one) is quietly ignored: the visitor has nothing
-    to fix, and a caller probing the endpoint learns nothing from the reply."""
+    """Stores a thumbs up/down only when it carries a valid one-time ticket; anything else is quietly ignored."""
     entry = feedback_tokens.redeem(payload.token)
     if entry is None:
         return {"status": "ignored"}

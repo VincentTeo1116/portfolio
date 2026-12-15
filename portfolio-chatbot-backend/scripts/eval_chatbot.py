@@ -1,14 +1,4 @@
-"""End-to-end evaluation of the portfolio assistant: retrieval ranking, the live similarity cutoff, greeting handling and answer quality.
-
-Run from portfolio-chatbot-backend/:
-    python -m scripts.eval_chatbot                 # everything (answer checks take several minutes on the free model tier)
-    python -m scripts.eval_chatbot --no-answers    # retrieval and cutoff checks only (embeddings, no chat model calls)
-    python -m scripts.eval_chatbot --save          # also append the run to frontend/lib/evaluation-history.json
-
-What the answer checks are, and are not: they are deterministic string checks (expected facts present, a decline phrase present,
-forbidden phrases absent, numbers traceable to the retrieved text). They are cheap and repeatable, but they are not a human or
-model judgement of fluency or of every claim in the answer.
-"""
+"""End-to-end check of the chatbot. Run from portfolio-chatbot-backend/: python -m scripts.eval_chatbot [--no-answers] [--save]"""
 import argparse
 import datetime
 import json
@@ -43,7 +33,7 @@ def rank_of(matches: list[dict], field: str, needle: str) -> int | None:
 
 
 def ask(question: str, matches: list[dict]) -> tuple[str, float]:
-    """Generates an answer the way the chat route does (same cutoff, context and prompt), minus the meeting-intent pre-check."""
+    """Answers the way the chat route does, minus the meeting-intent pre-check."""
     live = [m for m in matches[: Config.TOP_K] if m["score"] >= Config.MIN_SCORE]
     context = chat_route._build_context(live)
     for attempt in range(3):
@@ -78,10 +68,10 @@ def main() -> None:
             rank = rank_of(matches, case["field"], case["needle"])
             row["expected"] = case["needle"]
             row["rank"] = rank
-            # "Live": the expected entry is among the results the chat route would actually pass to the model.
+            # Live means the expected entry is among the results the chat route would really pass to the model.
             row["live"] = bool(rank and rank <= Config.TOP_K and matches[rank - 1]["score"] >= Config.MIN_SCORE)
         else:
-            # For questions the portfolio can't answer, a top score under the cutoff means the model receives no context at all.
+            # A top score under the cutoff means the model gets no context at all.
             row["blocked_by_cutoff"] = not matches or matches[0]["score"] < Config.MIN_SCORE
         row["small_talk_false_positive"] = chat_route._small_talk(case["question"]) is not None
         row["_matches"] = matches

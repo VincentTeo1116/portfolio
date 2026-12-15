@@ -6,7 +6,7 @@ import { deleteImage, uploadNextImage } from "@/lib/storage";
 import { requireAdmin } from "@/lib/auth";
 import { safeUrl } from "@/lib/safe-url";
 
-// Blank is allowed (no link). Anything typed must be a web address, so a bad value is reported instead of silently dropped.
+// Blank means no link; anything typed must be a web address so a bad value gets reported, not dropped.
 function readLink(formData: FormData): { linkUrl: string | null } | { error: string } {
   const raw = String(formData.get("linkUrl") ?? "").trim();
   if (!raw) return { linkUrl: null };

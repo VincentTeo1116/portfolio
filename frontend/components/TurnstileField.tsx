@@ -31,7 +31,7 @@ function loadScript(): Promise<void> {
   });
 }
 
-/** Cloudflare Turnstile challenge for a form. Renders nothing until NEXT_PUBLIC_TURNSTILE_SITE_KEY is set; the token travels as the `cf-turnstile-response` field. */
+/** Renders nothing until NEXT_PUBLIC_TURNSTILE_SITE_KEY is set; the token travels as `cf-turnstile-response`. */
 export default function TurnstileField() {
   const boxRef = useRef<HTMLDivElement>(null);
   const [token, setToken] = useState("");

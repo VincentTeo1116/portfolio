@@ -10,7 +10,7 @@ type Demo = {
   sites: { id: number; dailyAverage: number; actual: (number | null)[]; lastWeek: (number | null)[]; model: Record<string, (number | null)[]> }[];
 };
 
-// Colour carries identity only on the marks; text stays in the site's text colours. Values live in globals.css (--viz-*) so light and dark each get their own validated step.
+// Colour only marks identity; the values live in globals.css (--viz-*) so light and dark each get a checked step.
 const SERIES = [
   { key: "actual", label: "Actual", color: "var(--viz-actual)", width: 2 },
   { key: "model", label: "Model forecast", color: "var(--viz-model)", width: 2 },
@@ -21,7 +21,7 @@ const M = { top: 12, right: 12, bottom: 28, left: 44 };
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const number = new Intl.NumberFormat("en-AU");
 
-// Top of the y-axis: four equal steps of a round size (1, 2, 2.5 or 5 times a power of ten), so every tick label is exact.
+// Top of the y-axis: four equal steps of a round size (1, 2, 2.5 or 5 times a power of ten), so ticks are exact.
 function niceMax(value: number) {
   const rough = Math.max(value, 1) / 4;
   const power = 10 ** Math.floor(Math.log10(rough));
@@ -44,19 +44,19 @@ function meanAbsError(actual: (number | null)[], predicted: (number | null)[], a
   return count ? { mae: total / count, share: volume ? total / volume : 0 } : null;
 }
 
-/** Hour-by-hour actual traffic against the model's forecast and a simple baseline, for one site and week of the held-out test month. */
+/** Actual traffic against the forecast and a simple baseline, for one site and week of the held-out test month. */
 export default function TrafficForecastChart() {
   const boxRef = useRef<HTMLDivElement>(null);
   const [demo, setDemo] = useState<Demo | null>(null);
   const [failed, setFailed] = useState(false);
   const [width, setWidth] = useState(0);
-  // Starts on the busiest site (the last one; sites are ordered from quiet to busy), a fixed rule rather than the site where the model looks best.
+  // Starts on the busiest site (the last one), a fixed rule rather than wherever the model looks best.
   const [siteIndex, setSiteIndex] = useState(7);
   const [weekIndex, setWeekIndex] = useState(0);
   const [horizon, setHorizon] = useState("7");
   const [hover, setHover] = useState<number | null>(null);
 
-  // The data file (about 130 KB) is only fetched once the chart is close to the screen, so it costs nothing on first load.
+  // The data file (about 130 KB) is only fetched once the chart is near the screen.
   useEffect(() => {
     const box = boxRef.current;
     if (!box) return;

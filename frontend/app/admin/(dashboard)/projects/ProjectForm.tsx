@@ -23,14 +23,14 @@ export default function ProjectForm({
   project?: Project;
   action: (formData: FormData) => Promise<ActionResult>;
   submitLabel: string;
-  /** Where to go after a successful save (edit forms); create actions return their own redirectTo. */
+  /** Edit forms only; create actions return their own redirectTo. */
   redirectTo?: string;
   caseStudyEnabled?: boolean;
   seoEnabled?: boolean;
-  /** False until migration 024 has been run: the Visibility field is then left out and saving works as before. */
+  /** False until migration 024 has run; the Visibility field is then left out and saving works as before. */
   statusEnabled?: boolean;
 }) {
-  // "Live site" gets its own field below, auto-saved as the first links entry, so it's not typed twice.
+  // "Live site" has its own field below and is saved as the first links entry, so it isn't typed twice.
   const [liveSiteUrl, setLiveSiteUrl] = useState(
     project?.links.find((l) => l.label === LIVE_SITE_LABEL)?.url ?? ""
   );
